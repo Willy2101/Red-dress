@@ -1,0 +1,36 @@
+{
+    "activeFile": "factory_map.tmx",
+    "expandedProjectPaths": [
+    ],
+    "fileStates": {
+        "": {
+            "scaleInDock": 1
+        },
+        "factory_map.tmx": {
+            "scale": 0.7570312499999999,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 795.2115583075337,
+                "y": 475.54179566563477
+            }
+        }
+    },
+    "last.imagePath": "C:/Red-dress/public/assets/maps",
+    "map.height": 30,
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 40,
+    "openFiles": [
+        "factory_map.tmx"
+    ],
+    "project": "red-dress.tiled-project",
+    "recentFiles": [
+        "factory_map.tmx"
+    ],
+    "tileset.embedInMap": true,
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
+}

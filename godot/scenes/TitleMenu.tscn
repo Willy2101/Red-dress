@@ -1,0 +1,145 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/TitleMenu.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://assets/sprites/red_dress.png" id="2_ghost"]
+
+[node name="TitleMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.027451, 0.0352941, 0.054902, 1)
+
+[node name="GhostSilhouette" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.16)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -90.0
+offset_right = -64.0
+offset_bottom = 102.0
+grow_horizontal = 0
+grow_vertical = 2
+texture = ExtResource("2_ghost")
+stretch_mode = 5
+
+[node name="Layout" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainPanel" type="VBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EraTag" type="Label" parent="Layout/MainPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.862745, 0.14902, 0.14902, 1)
+theme_override_font_sizes/font_size = 9
+text = "LONG AN — NĂM 2005"
+horizontal_alignment = 1
+
+[node name="GameTitle" type="Label" parent="Layout/MainPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.952941, 0.937255, 0.901961, 1)
+theme_override_font_sizes/font_size = 18
+text = "RED-DRESS (2005)"
+horizontal_alignment = 1
+
+[node name="ButtonColumn" type="VBoxContainer" parent="Layout/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ContinueBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Tiếp tục"
+
+[node name="NewGameBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Chơi mới"
+
+[node name="EndingsBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Danh sách kết thúc"
+
+[node name="SettingsBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Cài đặt"
+
+[node name="UpdateBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Kiểm tra cập nhật"
+
+[node name="QaBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_font_sizes/font_size = 9
+text = "Menu nhảy 5 chặng (Nội bộ)"
+
+[node name="ModalOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.04, 0.85)
+
+[node name="ModalCard" type="PanelContainer" parent="ModalOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -100.0
+offset_right = 160.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="ModalOverlay/ModalCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ModalTitle" type="Label" parent="ModalOverlay/ModalCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "TIÊU ĐỀ"
+horizontal_alignment = 1
+
+[node name="ModalBody" type="VBoxContainer" parent="ModalOverlay/ModalCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="ModalCloseBtn" type="Button" parent="ModalOverlay/ModalCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Đóng"

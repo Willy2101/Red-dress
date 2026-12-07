@@ -1,0 +1,35 @@
+{
+  "puzzles": {
+    "comboLockCode": [1, 1, 2],
+    "breakerOrder": ["III", "V", "VIII"],
+    "safeCode": "112358",
+    "safeHintText": "1 ? ? 3 5 ?"
+  },
+  "player": {
+    "walkSpeedPxPerSec": 76,
+    "sprintSpeedPxPerSec": 132,
+    "maxStamina": 100,
+    "staminaDrainPerSec": 28,
+    "staminaRecoverWalkPerSec": 14,
+    "staminaRecoverIdlePerSec": 22,
+    "staminaReSprintThreshold": 25,
+    "lowStaminaBreathThreshold": 20,
+    "maxSanity": 100,
+    "sanityDrainChasePerSec": 6.5,
+    "sanityRecoverAfterChasePerSec": 3.5
+  },
+  "ghost": {
+    "patrolSpeedPxPerSec": 58,
+    "chaseSpeedPxPerSec": 118,
+    "hesitationSec": 0.65,
+    "visionRangeDarkPx": 96,
+    "visionRangeLitPx": 168,
+    "hearingSprintRadiusPx": 128,
+    "searchDurationSec": 4.5,
+    "heartbeatMaxRadiusPx": 260,
+    "safeReloadMinDistancePx": 240
+  },
+  "tutorialChase": {
+    "windowBreakToLockerDistancePx": 192
+  }
+}

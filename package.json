@@ -1,0 +1,26 @@
+{
+  "name": "red-dress-2005",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RED-DRESS (2005) — LONG AN — NĂM 2005: 2D Top-Down Pixel Art Survival Horror",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sim": "npx tsx src/core/sim/run-sim.ts"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  }
+}

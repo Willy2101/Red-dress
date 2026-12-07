@@ -1,0 +1,22 @@
+# Dependencies & Build outputs
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Local OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+
+# Protected non-game personal files (Golden Rule #4)
+public/assets/maps/ĐỀ TRIẾT.doc
+*.doc
+*.docx
+
+# Godot cache & local build outputs
+godot/.godot/
+godot/build/
+
