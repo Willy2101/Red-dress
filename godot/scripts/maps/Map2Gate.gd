@@ -8,6 +8,7 @@
 
 var _has_moved := false
 var _lag_timer := 0.0
+var _step_timer := 0.0
 var _greeted_owner := false
 var _owner_pos := Vector2(320, 208)
 var _anim_state: Dictionary = {"row": 0, "timer": 0.0}
@@ -66,6 +67,12 @@ func _physics_process(delta: float) -> void:
 			hud.set_prompt("")
 		player.velocity = move_dir.normalized() * speed
 		player.move_and_slide()
+		_step_timer += delta
+		if _step_timer >= (0.24 if is_sprinting else 0.36):
+			_step_timer = 0.0
+			var se := get_node_or_null("/root/SoundEngine")
+			if se != null:
+				se.play_footstep(is_sprinting)
 	else:
 		player.velocity = Vector2.ZERO
 	PlayerAnimator.update_sprite_walk(player_sprite, move_dir, is_sprinting, delta, _anim_state)

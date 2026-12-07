@@ -9,6 +9,7 @@ var _day2_exclaimed := false
 var _day2_delivered_food := false
 var _day3_handover_done := false
 var _day3_outage_triggered := false
+var _step_timer := 0.0
 var _anim_state: Dictionary = {"row": 0, "timer": 0.0}
 
 
@@ -127,6 +128,12 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 0.0:
 		player.velocity = move_dir.normalized() * speed
 		player.move_and_slide()
+		_step_timer += delta
+		if _step_timer >= (0.24 if is_sprinting else 0.36):
+			_step_timer = 0.0
+			var se := get_node_or_null("/root/SoundEngine")
+			if se != null:
+				se.play_footstep(is_sprinting)
 	else:
 		player.velocity = Vector2.ZERO
 	PlayerAnimator.update_sprite_walk(player_sprite, move_dir, is_sprinting, delta, _anim_state)
@@ -292,6 +299,9 @@ func _find_nearest_action() -> Dictionary:
 						{"speaker": "Sang", "text": "Trời ơi Chú Bảy! Sao hôm nay mặt chú tái nhợt, mắt thâm quầng hết vậy chú?!"},
 						{"speaker": "Chú Bảy (Giọng run run)", "text": "Chiều qua cháu vừa tan ca thì có một bà mặc bộ đồ đỏ tới xin việc... Chú thấy ớn lạnh sao đó nên nói xưởng tuyển đủ rồi. Ai dè bả ngẩng lên để lộ cái mặt..."},
 					], func() -> void:
+						var se_js := get_node_or_null("/root/SoundEngine")
+						if se_js != null:
+							se_js.play_sfx("jumpscare_sting", 0.85)
 						hud.show_cutscene({
 							"titleVi": "HỒI TƯỞNG CỦA CHÚ BẢY",
 							"bodyVi": "Dưới bóng đèn cổng lập lòe, gương mặt khó nhận nét người sau làn tóc đen dài áp sát lại...",

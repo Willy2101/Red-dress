@@ -20,6 +20,9 @@ var _ghost_facing: float = PI * 0.5
 var _tutorial_cutscene_played := false
 var _tutorial_hide_elapsed := 0.0
 var _ending_triggered := false
+var _step_timer := 0.0
+var _breath_timer := 0.0
+var _heartbeat_timer := 0.0
 var _room_boxes: Dictionary = {}
 var _patrol_routes: Array = []
 var _anim_state: Dictionary = {"row": 0, "timer": 0.0}
@@ -50,6 +53,9 @@ func _ready() -> void:
 	_refresh_fragment_markers()
 	_refresh_powered_lights()
 	_refresh_hud()
+	var se := get_node_or_null("/root/SoundEngine")
+	if se != null:
+		se.start_rain()
 
 	if not bool(_runtime["save"]["dayProgress"]["tutorialChaseCompleted"]):
 		hud.start_dialogue([{
@@ -190,6 +196,9 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("flashlight") and not night_ui.is_panel_open():
 		GameState.toggle_flashlight(_runtime)
+		var se_fl := get_node_or_null("/root/SoundEngine")
+		if se_fl != null:
+			se_fl.play_sfx("switch_click", 0.7)
 
 	var move_dir := Vector2.ZERO if (bool(_runtime["isHiding"]) or night_ui.is_panel_open()) else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var is_moving := move_dir.length() > 0.0
@@ -200,9 +209,25 @@ func _physics_process(delta: float) -> void:
 		_facing_angle = move_dir.angle()
 		player.velocity = move_dir.normalized() * float(move_tick["effectiveSpeedPxPerSec"])
 		player.move_and_slide()
+		_step_timer += dt
+		if _step_timer >= (0.24 if bool(move_tick["isSprinting"]) else 0.36):
+			_step_timer = 0.0
+			var se_step := get_node_or_null("/root/SoundEngine")
+			if se_step != null:
+				se_step.play_footstep(bool(move_tick["isSprinting"]))
 	else:
 		player.velocity = Vector2.ZERO
 	PlayerAnimator.update_sprite_walk(player_sprite, move_dir, bool(move_tick["isSprinting"]), dt, _anim_state)
+
+	var se_amb := get_node_or_null("/root/SoundEngine")
+	if se_amb != null:
+		var win_dist := player.position.distance_to(_get_point("zone_tutorial_window_break", Vector2(240, 220)))
+		se_amb.set_rain_intensity(clampf(1.0 - win_dist / 420.0, 0.15, 1.0))
+		if bool(move_tick["playHeavyBreathing"]):
+			_breath_timer += dt
+			if _breath_timer >= 0.75:
+				_breath_timer = 0.0
+				se_amb.play_sfx("heavy_breath", 0.65)
 
 	_update_flashlight_visuals()
 	_refresh_powered_lights()
@@ -239,12 +264,21 @@ func _physics_process(delta: float) -> void:
 	})
 
 	var sanity_res := GameState.tick_player_sanity(_runtime, String(ghost_res["state"]), dt)
+	var hb := float(ghost_res["heartbeatIntensity"])
+	if hb > 0.05:
+		_heartbeat_timer += dt
+		var hb_interval := lerpf(1.1, 0.35, hb)
+		if _heartbeat_timer >= hb_interval:
+			_heartbeat_timer = 0.0
+			var se_hb := get_node_or_null("/root/SoundEngine")
+			if se_hb != null:
+				se_hb.play_sfx("heartbeat", hb * 0.9)
 	night_ui.update_survival_hud(
 		float(_runtime["sanity"]),
 		float(_runtime["stamina"]),
 		bool(move_tick["showStaminaBar"]),
 		bool(move_tick["playHeavyBreathing"]),
-		float(ghost_res["heartbeatIntensity"]),
+		hb,
 		bool(sanity_res["highlightSanityBar"])
 	)
 
@@ -282,6 +316,9 @@ func _update_flashlight_visuals() -> void:
 func _trigger_broken_window() -> void:
 	_tutorial_cutscene_played = true
 	player.velocity = Vector2.ZERO
+	var se_win := get_node_or_null("/root/SoundEngine")
+	if se_win != null:
+		se_win.play_sfx("glass_shatter_scream", 0.9)
 	var win_pt := _get_point("zone_tutorial_window_break", Vector2(240, 220))
 	ghost_body.position = win_pt + Vector2(0, -34)
 	ghost_body.visible = true
@@ -486,6 +523,9 @@ func _trigger_bad_ending(cause: String) -> void:
 	if _ending_triggered:
 		return
 	_ending_triggered = true
+	var se_end := get_node_or_null("/root/SoundEngine")
+	if se_end != null:
+		se_end.stop_rain()
 	var gs := get_node("/root/GameSession")
 	var outcome := Endings.evaluate_bad_ending(cause)
 	gs.save_manager.record_ending_and_cutscene(String(outcome["endingId"]), "", gs.qa_mode)
@@ -497,6 +537,9 @@ func _trigger_escape_ending(exit_door: String) -> void:
 	if _ending_triggered:
 		return
 	_ending_triggered = true
+	var se_esc := get_node_or_null("/root/SoundEngine")
+	if se_esc != null:
+		se_esc.stop_rain()
 	var gs := get_node("/root/GameSession")
 	var outcome := Endings.evaluate_escape_ending(_runtime, exit_door)
 	gs.save_manager.record_ending_and_cutscene(String(outcome["endingId"]), "", gs.qa_mode)

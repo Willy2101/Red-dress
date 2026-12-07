@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 GameSession="*res://scripts/core/GameSession.gd"
+SoundEngine="*res://scripts/audio/SoundEngine.gd"
 
 [display]
 

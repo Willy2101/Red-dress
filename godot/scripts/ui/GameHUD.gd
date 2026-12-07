@@ -143,6 +143,9 @@ func _render_dialogue_line() -> void:
 	var line: Dictionary = _dialogue_queue[_dialogue_idx]
 	speaker_label.text = String(line.get("speaker", ""))
 	dialogue_text.text = String(line.get("text", ""))
+	var se := get_node_or_null("/root/SoundEngine")
+	if se != null:
+		se.play_sfx("dialogue_tick", 0.65)
 
 
 func show_cutscene(opts: Dictionary) -> void:

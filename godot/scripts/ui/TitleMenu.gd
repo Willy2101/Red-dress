@@ -29,13 +29,22 @@ func _ready() -> void:
 		var tw := create_tween().set_loops()
 		tw.tween_property(ghost_sprite, "modulate:a", 0.28, 2.2).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(ghost_sprite, "modulate:a", 0.14, 2.2).set_trans(Tween.TRANS_SINE)
+	var se := get_node_or_null("/root/SoundEngine")
+	if se != null:
+		se.start_title_bgm()
 
 
 func _on_continue_pressed() -> void:
+	var se := get_node_or_null("/root/SoundEngine")
+	if se != null:
+		se.fade_out_bgm()
 	get_node("/root/GameSession").continue_real_game()
 
 
 func _on_new_game_pressed() -> void:
+	var se := get_node_or_null("/root/SoundEngine")
+	if se != null:
+		se.fade_out_bgm()
 	get_node("/root/GameSession").start_new_game()
 
 

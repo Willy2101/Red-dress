@@ -7,6 +7,7 @@
 
 var _answered := false
 var _blink_t := 0.0
+var _step_timer := 0.0
 var _anim_state: Dictionary = {"row": 0, "timer": 0.0}
 
 
@@ -20,6 +21,9 @@ func _ready() -> void:
 		"• Đi dạo quanh sân lễ (WASD) hoặc bấm [E] nghe máy",
 	])
 	hud.set_prompt("[E] Nghe máy  ·  [WASD] Đi lại tự do")
+	var se := get_node_or_null("/root/SoundEngine")
+	if se != null:
+		se.start_phone_ring()
 
 
 func _physics_process(delta: float) -> void:
@@ -48,12 +52,21 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 0.0:
 		player.velocity = move_dir.normalized() * speed
 		player.move_and_slide()
+		_step_timer += delta
+		if _step_timer >= (0.24 if is_sprinting else 0.36):
+			_step_timer = 0.0
+			var se_step := get_node_or_null("/root/SoundEngine")
+			if se_step != null:
+				se_step.play_footstep(is_sprinting)
 	else:
 		player.velocity = Vector2.ZERO
 	PlayerAnimator.update_sprite_walk(player_sprite, move_dir, is_sprinting, delta, _anim_state)
 
 	if not _answered and Input.is_action_just_pressed("interact"):
 		_answered = true
+		var se_ring := get_node_or_null("/root/SoundEngine")
+		if se_ring != null:
+			se_ring.stop_phone_ring()
 		if phone_indicator != null:
 			phone_indicator.visible = false
 		hud.set_prompt("")
