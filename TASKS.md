@@ -61,10 +61,15 @@
 
 ---
 
-## 👉 BẠN ĐANG Ở ĐÂY — Khóa Mốc An Toàn Hậu Playtest 15/12 & Chuẩn bị Phát hành Beta (Chặng G6.5–G7)
+## Khóa Mốc An Toàn Hậu Playtest 15/12 (Chặng G6.5, ngày 24/12/2026)
 
-- [ ] **G6.5** *(Đang giao phiếu [TASK-001](./.agents/pm/tasks/TASK-001-sync-test-build-commit.md))* Sau đợt tinh chỉnh playtest tối 15/12 (`22:15`): đồng bộ `public/assets/maps/map3_factory.tmx` khớp 100% với `map3_factory.tmj`, xóa thư mục vỏ rỗng `rr-project/`, chạy lại trọn bộ 5 test Godot + `npm run typecheck/test/sim`, xuất lại `godot/build/RED-DRESS-2005.exe` mới nhất và commit mốc an toàn cho toàn bộ thay đổi G5–G6 + playtest 15/12.
-- [ ] **G7** *(Chờ `G6.5` đạt)* Thực hiện **Kiểm thử Tầng 4** (chủ dự án bấm thử tay `RED-DRESS-2005.exe` mới trên Windows 11 + mở thử `map3_factory.tmx` trên Tiled), sau đó phát phiếu `TASK-002` gắn URL repo GitHub thật & SHA-256 vào `release-manifest.json` và `UpdaterClient.gd`, diễn tập rút bản lỗi ≤ 1 phút.
+- [x] **G6.5** *(Phiếu [TASK-001](./.agents/pm/tasks/TASK-001-sync-test-build-commit.md) — Nghiệm thu đạt tại [REPORT-001](./.agents/pm/reports/REPORT-001-sync-test-build-commit.md))* Sau đợt tinh chỉnh playtest tối 15/12 (`22:15`): đồng bộ `public/assets/maps/map3_factory.tmx` khớp 100% với `map3_factory.tmj` (0 sai lệch 4 lớp tile, 47/47 đối tượng, 0 ô `GID 9`, khớp `GID 20` & `clue_note_power_code`), xóa sạch thư mục vỏ rỗng `rr-project/`, chạy lại trọn bộ kiểm thử tự động, xuất lại `godot/build/RED-DRESS-2005.exe` mới nhất và commit mốc an toàn `60fc299`. *(Bằng chứng chạy thật ngày 24/12/2026: **176/176** test Godot [`TestCoreRules` 54 + `TestDayScenes` 43 + `TestNightAndAI` 48 + `TestPlatformAndUpdater` 13 + `TestAudioSystem` 18, 0 fail], `npm run typecheck` 0 lỗi, `npm test` **18/18**, `npm run sim` **560/560** không kẹt; `RED-DRESS-2005.exe` xuất lúc `24/12/2026 14:01:40` dung lượng `111,732,840` byte chạy `--headless --quit` thoát mã `0`; SHA-256 3 tệp dữ liệu người chơi tại `%APPDATA%\RED-DRESS-2005\` bất biến 100%; commit `60fc299` gồm 63 tệp sạch.)*
+
+---
+
+## 👉 BẠN ĐANG Ở ĐÂY — Kiểm thử Tầng 4 trên Windows 11 & Phát hành Beta GitHub (Chặng G7)
+
+- [ ] **G7** Thực hiện **Kiểm thử Tầng 4** (chủ dự án bấm thử tay `godot/build/RED-DRESS-2005.exe` bản mới `24/12/2026` trên Windows 11 + mở thử `public/assets/maps/map3_factory.tmx` trên Tiled), sau đó phát phiếu **`TASK-002`** gắn URL repo GitHub thật & SHA-256 vào `release-manifest.json` và `UpdaterClient.gd` (kèm bổ sung `include_filter=""` trong `godot/export_presets.cfg` để sạch log export), rồi diễn tập rút bản lỗi ≤ 1 phút.
 
 ---
 
@@ -76,5 +81,5 @@
 ## Bàn giao Kỹ thuật Hiện tại (Godot 4.7.2 & Điều phối PM ↔ Worker)
 
 - **Mô hình vận hành (`ADR-013`):** Quản lý Dự án điều phối qua [.agents/pm/BOARD.md](./.agents/pm/BOARD.md) và là Single Writer cho bộ sổ quản lý; Worker thực hiện đúng phiếu `.agents/pm/tasks/TASK-XXX-*.md` và trả bằng chứng chạy thật vào `.agents/pm/reports/REPORT-XXX-*.md`.
-- **Phiếu đang mở (`READY`):** `TASK-001` (`Godot Gameplay & QA Worker`) — đồng bộ `map3_factory.tmx`, xóa `rr-project/`, tái kiểm chứng toàn bộ, xuất lại `RED-DRESS-2005.exe` mới nhất và commit mốc an toàn.
-- **Tồn đọng chờ sau `TASK-001`:** Bấm thử tay Windows 11 (Tầng 4), mở thử `map3_factory.tmx` trên Tiled (mục `2.4`), và thay placeholder `OWNER/RED-DRESS-2005` / `REPLACE_WITH_REAL_SHA256_AFTER_RELEASE` trong `release-manifest.json` & `UpdaterClient.gd` (`TASK-002`). Tệp cá nhân `ĐỀ TRIẾT.doc` được loại trừ trong `.gitignore` và không có trong kho Git.
+- **Mốc an toàn vừa khóa (`TASK-001` = `DONE`, commit `60fc299`):** Toàn bộ G5 + G6 + tinh chỉnh playtest 15/12 + bản đồng bộ `map3_factory.tmx` + dọn `rr-project/` đã được kiểm chứng (**176/176** Godot, **18/18** Vitest, **560/560** sim) và đóng gói vào `godot/build/RED-DRESS-2005.exe` (`24/12/2026 14:01:40`, `111.7 MB`).
+- **Tồn đọng chờ ở Chặng `G7`:** Chủ dự án bấm thử tay Windows 11 (Tầng 4) + mở thử `map3_factory.tmx` trên Tiled (mục `2.4`); sau đó cấp URL repo GitHub thật để PM phát `TASK-002` thay placeholder `OWNER/RED-DRESS-2005` / `REPLACE_WITH_REAL_SHA256_AFTER_RELEASE` và dọn cảnh báo nhỏ `include_filter=""` ở `godot/export_presets.cfg`. Tệp cá nhân `ĐỀ TRIẾT.doc` bị `.gitignore` loại trừ và không có trong kho Git.

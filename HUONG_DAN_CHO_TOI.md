@@ -6,11 +6,11 @@
 
 ## 👉 BẠN ĐANG Ở ĐÂY
 
-- **Đã xong (Chặng G0–G6 trên Godot 4.7.2, ngày 15/12/2026):**
-  - Hoàn thiện trọn bộ 3 Map (Ban ngày + Đêm Ngày 3), AI Ma áo đỏ đi hành lang không xuyên tường, 3 tranh pixel hồi tưởng năm 2002, 3 mảnh giấy rách khớp răng cưa, màn đen `to be continue...`, 16 âm thanh WAV kèm nguồn `PROVENANCE.md` và đợt tinh chỉnh playtest tối 15/12 (bóng tối đen tuyệt đối + giữ ánh sáng mờ dưới chân, sửa va chạm góc tường, dời bàn & gỡ 75 ô tường ngang thừa, nâng cấp jumpscare).
-- **Đang thực hiện (Chặng G6.5 — Phiếu `TASK-001`, ngày 24/12/2026):**
-  - Đã giao phiếu [.agents/pm/tasks/TASK-001-sync-test-build-commit.md](./.agents/pm/tasks/TASK-001-sync-test-build-commit.md) cho `Godot Gameplay & QA Worker`: đồng bộ lại `map3_factory.tmx` khớp `.tmj`, xóa vỏ rỗng `rr-project/`, chạy lại toàn bộ test, xuất lại `C:\Red-dress\godot\build\RED-DRESS-2005.exe` mới nhất và lưu mốc Git an toàn.
-- **Bước kế tiếp (Chặng G7):** Sau khi Quản lý nghiệm thu `TASK-001` đạt, bạn bấm thử file `.exe` mới trên Windows 11 thật; ưng ý rồi mới phát `TASK-002` gắn link GitHub thật để gửi Beta cho bạn bè.
+- **Vừa hoàn thành & nghiệm thu đạt (Chặng G6.5 — Phiếu `TASK-001`, ngày 24/12/2026):**
+  - Đã đồng bộ lại bản đồ Tiled `map3_factory.tmx` khớp 100% với bản mới nhất, xóa sạch thư mục vỏ rỗng `rr-project/`, chạy kiểm tra lại **176/176** bài test Godot + **18/18** Vitest + **560/560** lượt giả lập không kẹt, xuất lại bản **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** mới nhất (`24/12/2026`, `111.7 MB`, giữ nguyên 100% file lưu thật) và lưu mốc Git an toàn `60fc299`.
+- **Bước kế tiếp (Chặng G7 — Bấm thử tay trên Windows 11 & chuẩn bị Beta GitHub):**
+  - Bạn mở chơi thử **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** trên máy Windows 11 (kiểm tra cảm giác đi lại, bóng tối, câu đố, âm thanh, kết thúc) và có thể mở thử `public\assets\maps\map3_factory.tmx` trên Tiled.
+  - Nếu có lỗi cần chỉnh, báo Quản lý phát phiếu sửa; nếu đã ưng ý, gửi link kho GitHub của bạn để Quản lý phát phiếu **`TASK-002`** gắn tự động cập nhật Beta.
 
 ---
 
@@ -55,4 +55,4 @@
 2. Bạn mở một phiên AI Agent mới, dán đúng câu lệnh đó để **Worker** làm và ghi bằng chứng chạy thật vào `.agents/pm/reports/REPORT-XXX-*.md`.
 3. Worker làm xong, bạn quay lại phiên **Quản lý Dự án** nhắn: **«Worker đã xong `TASK-XXX`, hãy nghiệm thu báo cáo.»** để Quản lý tự kiểm chứng và đồng bộ lại 4 cuốn sổ.
 
-*(Gợi ý ngay bây giờ: Chạy phiếu **`TASK-001`** trước, nghiệm thu xong mới bấm thử `C:\Red-dress\godot\build\RED-DRESS-2005.exe` trên Windows 11 và làm `TASK-002` phát hành Beta GitHub.)*
+*(Gợi ý ngay bây giờ: Chạy thử **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** bản ngày `24/12/2026` trên Windows 11; khi sẵn sàng phát hành Beta, nhắn Quản lý link kho GitHub để phát phiếu **`TASK-002`**.)*
