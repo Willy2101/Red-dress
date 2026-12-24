@@ -29,6 +29,10 @@ func _ready() -> void:
 		if owner_sprite != null:
 			owner_sprite.position = _owner_pos
 
+	var se_st := get_node_or_null("/root/SoundEngine")
+	if se_st != null:
+		se_st.play_scene_stinger(false)
+
 	hud.show_cutscene({
 		"titleVi": "BẾN XE MIỀN TÂY → BẾN LỨC, LONG AN (2005)",
 		"bodyVi": "Sáng hôm sau, Sang xách ba lô lên chuyến xe khách sớm về Bến Lức. Tiến đón Sang ngay đầu đường nhựa dẫn vào cổng xưởng may của chú mình.",

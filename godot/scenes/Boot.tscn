@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b5lmbs7r2c6m4"]
 
-[ext_resource type="Script" path="res://scripts/Boot.gd" id="1_boot"]
+[ext_resource type="Script" uid="uid://c8hbg3bj6m8nt" path="res://scripts/Boot.gd" id="1_boot"]
 
-[node name="Boot" type="Control"]
+[node name="Boot" type="Control" unique_id=1248806929]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_boot")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1786500351]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.054902, 0.0431373, 0.0627451, 1)
 
-[node name="CenterBox" type="VBoxContainer" parent="."]
+[node name="CenterBox" type="VBoxContainer" parent="." unique_id=1888131066]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -35,12 +35,12 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="CenterBox"]
+[node name="TitleLabel" type="Label" parent="CenterBox" unique_id=915565512]
 layout_mode = 2
 text = "RED-DRESS (2005) — LONG AN"
 horizontal_alignment = 1
 
-[node name="StatusLabel" type="Label" parent="CenterBox"]
+[node name="StatusLabel" type="Label" parent="CenterBox" unique_id=329955144]
 layout_mode = 2
 text = "Đang khởi tạo dự án Godot..."
 horizontal_alignment = 1

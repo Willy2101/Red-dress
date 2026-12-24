@@ -24,6 +24,9 @@ func _ready() -> void:
 	player.position = spawn
 
 	_setup_day_opening()
+	var se_st := get_node_or_null("/root/SoundEngine")
+	if se_st != null:
+		se_st.play_scene_stinger(false)
 
 
 func _get_point(point_name: String, fallback: Vector2 = Vector2.ZERO) -> Vector2:
@@ -97,7 +100,7 @@ func _refresh_hud() -> void:
 		elif not bool(p["day2Eavesdropped"]):
 			lines.append("• Về lại chỗ làm (đi ngang lối Kho Vải phía Đông Nam)")
 		else:
-			lines.append("✓ Đã xong Ngày 2 — chọn Lưu game hoặc Sang Ngày 3")
+			lines.append("✓ Đã xong Ngày 2 — ra Phòng Quản lý hoặc gặp Chú Bảy để Lưu / Sang Ngày 3")
 		hud.show_gameplay_hud("MAP 3 · NGÀY 2 (ĐIỀM BÁO)", lines)
 	else:
 		var lines := ["• Kiểm một điểm hàng chiều tại Kho Vải (Đông Nam)"] if not bool(p["day3PreOutageChecked"]) else ["• Bắt buộc lưu Danh sách hàng hóa tại Phòng Quản lý trước khi trời tối"]
@@ -159,6 +162,26 @@ func _physics_process(delta: float) -> void:
 			cb.call()
 
 
+func _show_day2_complete_choice() -> void:
+	hud.show_choice_modal(
+		"DANH SÁCH BÁO XONG NGÀY 2",
+		"Bạn đã hoàn tất diễn biến Ngày 2. Hãy chọn lưu tiến độ hoặc chuyển thẳng sang Ngày 3:",
+		[
+			{
+				"labelVi": "Lưu game",
+				"onPick": func() -> void:
+					get_node("/root/GameSession").active_save["checkpointId"] = "day2_complete"
+					get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
+					hud.save_with_confirm_prompt(func(_ok: bool) -> void: _ask_advance_to_day3()),
+			},
+			{
+				"labelVi": "Sang Ngày 3",
+				"onPick": func() -> void: _advance_to_day3(),
+			},
+		]
+	)
+
+
 func _trigger_day2_eavesdrop() -> void:
 	get_node("/root/GameSession").active_save["dayProgress"]["day2Eavesdropped"] = true
 	get_node("/root/GameSession").has_unsaved_changes = true
@@ -169,23 +192,7 @@ func _trigger_day2_eavesdrop() -> void:
 		{"speaker": "Sang (Tự nhủ trong lòng)", "text": "Chắc trời tối tụi họ nhìn nhầm thôi... Mà sao trùng hợp với chuyện Chú Bảy kể vậy trời..."},
 	], func() -> void:
 		_refresh_hud()
-		hud.show_choice_modal(
-			"DANH SÁCH BÁO XONG NGÀY 2",
-			"Bạn đã hoàn tất diễn biến Ngày 2. Hãy chọn lưu tiến độ hoặc chuyển thẳng sang Ngày 3:",
-			[
-				{
-					"labelVi": "Lưu game",
-					"onPick": func() -> void:
-						get_node("/root/GameSession").active_save["checkpointId"] = "day2_complete"
-						get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
-						hud.save_with_confirm_prompt(func(_ok: bool) -> void: _ask_advance_to_day3()),
-				},
-				{
-					"labelVi": "Sang Ngày 3",
-					"onPick": func() -> void: _advance_to_day3(),
-				},
-			]
-		)
+		_show_day2_complete_choice()
 	)
 
 
@@ -203,155 +210,144 @@ func _advance_to_day3() -> void:
 	get_tree().reload_current_scene()
 
 
+func _add_action_candidate(candidates: Array, point_name: String, radius: float, prompt_vi: String, cb: Callable) -> void:
+	var m := points_node.get_node_or_null(point_name) as Marker2D
+	if m == null:
+		return
+	var dist := player.position.distance_to(m.position)
+	if dist <= radius:
+		candidates.append({"dist": dist, "promptVi": prompt_vi, "run": cb})
+
+
 func _find_nearest_action() -> Dictionary:
 	var ch := String(get_node("/root/GameSession").active_save["chapter"])
 	var p: Dictionary = get_node("/root/GameSession").active_save["dayProgress"]
+	var candidates: Array = []
 
-	if ch == "map3_day1" and not bool(p["day1CheckedSewing"]) and _near_point("audit_sewing_hall", 46.0):
-		return {
-			"promptVi": "[E] Kiểm kê Khu Máy may chính",
-			"run": func() -> void:
-				p["day1CheckedSewing"] = true
+	if ch == "map3_day1" and not bool(p["day1CheckedSewing"]):
+		_add_action_candidate(candidates, "audit_sewing_hall", 46.0, "[E] Kiểm kê Khu Máy may chính", func() -> void:
+			p["day1CheckedSewing"] = true
+			get_node("/root/GameSession").has_unsaved_changes = true
+			_refresh_hud()
+			var done_both := bool(p["day1CheckedSewing"]) and bool(p["day1CheckedStorage"])
+			hud.start_dialogue([{
+				"speaker": "Sang",
+				"text": "Xong hết Khu Máy may lẫn Kho Vải rồi! Giờ mình ghé Phòng Quản lý thử ghi lưu Danh sách hàng hóa rồi ra cổng chào Chú Bảy tan ca thôi." if done_both else "Đã kiểm kê xong 2 dãy máy may! Giờ sang Kho Vải phía Đông Nam kiểm nốt hạng mục còn lại.",
+			}])
+		)
+
+	if ch == "map3_day1" and not bool(p["day1CheckedStorage"]):
+		_add_action_candidate(candidates, "audit_fabric_storage", 46.0, "[E] Kiểm kê Kho Vải & Thành phẩm", func() -> void:
+			p["day1CheckedStorage"] = true
+			get_node("/root/GameSession").has_unsaved_changes = true
+			_refresh_hud()
+			var done_both := bool(p["day1CheckedSewing"]) and bool(p["day1CheckedStorage"])
+			hud.start_dialogue([{
+				"speaker": "Sang",
+				"text": "Đủ cả hai khu kho với máy may rồi! Giờ ghé bàn Phòng Quản lý lưu Danh sách hàng hóa rồi ra cổng gặp Chú Bảy tan ca." if done_both else "Kho vải kiểm kê xong xuôi! Còn Khu Máy may ở giữa xưởng nữa thôi.",
+			}])
+		)
+
+	if ch == "map3_day3_afternoon" and not bool(p["day3PreOutageChecked"]):
+		_add_action_candidate(candidates, "audit_fabric_storage", 48.0, "[E] Kiểm điểm hàng chiều Ngày 3", func() -> void:
+			p["day3PreOutageChecked"] = true
+			get_node("/root/GameSession").has_unsaved_changes = true
+			_refresh_hud()
+			hud.start_dialogue([{
+				"speaker": "Sang",
+				"text": "Trời bắt đầu tối sầm với nổi gió rồi... Về Phòng Quản lý lưu Danh sách hàng hóa lại cái đã trước khi trực ca đêm.",
+			}])
+		)
+
+	if ch == "map3_day3_afternoon" and bool(p["day3PreOutageChecked"]) and not _day3_outage_triggered:
+		_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Lưu bắt buộc Danh sách hàng hóa (Trước khi cúp điện)", func() -> void:
+			get_node("/root/GameSession").active_save["checkpointId"] = "day3_pre_outage_saved"
+			get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
+			hud.save_with_confirm_prompt(func(saved: bool) -> void:
+				if not saved:
+					return
+				_day3_outage_triggered = true
+				get_node("/root/GameSession").active_save["chapter"] = "map3_night3"
+				hud.show_cutscene({
+					"titleVi": "CÚP ĐIỆN — ĐÊM NGÀY 3 BẮT ĐẦU",
+					"bodyVi": "BỤP! Toàn bộ đèn xưởng chợt tắt ngấm giữa cơn mưa gió. Sang bật đèn pin hướng về Hành lang Kính kiểm tra Phòng Điện...",
+					"buttonLabelVi": "Bật đèn pin bước ra hành lang",
+					"onDone": func() -> void: get_node("/root/GameSession").go_to_scene("map3_night"),
+				})
+			)
+		)
+	elif ch == "map3_day2" and bool(p["day2Eavesdropped"]):
+		_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Hoàn tất Ngày 2 (Lưu hoặc Sang Ngày 3)", func() -> void: _show_day2_complete_choice())
+	else:
+		_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Lưu tiến độ qua Danh sách hàng hóa", func() -> void:
+			get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
+			hud.save_with_confirm_prompt()
+		)
+
+	if ch == "map3_day1" and bool(p["day1CheckedSewing"]) and bool(p["day1CheckedStorage"]):
+		_add_action_candidate(candidates, "npc_chu_bay", 44.0, "[E] Chào Chú Bảy — Tan ca Ngày 1", func() -> void:
+			hud.start_dialogue([
+				{"speaker": "Sang", "text": "Chú Bảy ơi con kiểm kê đủ hai khu rồi, con xin phép tan ca về nha chú!"},
+				{"speaker": "Chú Bảy", "text": "Ừa giỏi quá! Về nghỉ sớm mai vô xưởng tiếp nghe cháu!"},
+			], func() -> void:
+				get_node("/root/GameSession").active_save["chapter"] = "map3_day2"
 				get_node("/root/GameSession").has_unsaved_changes = true
-				_refresh_hud()
-				var done_both := bool(p["day1CheckedSewing"]) and bool(p["day1CheckedStorage"])
-				hud.start_dialogue([{
-					"speaker": "Sang",
-					"text": "Xong hết Khu Máy may lẫn Kho Vải rồi! Giờ mình ghé Phòng Quản lý thử ghi lưu Danh sách hàng hóa rồi ra cổng chào Chú Bảy tan ca thôi." if done_both else "Đã kiểm kê xong 2 dãy máy may! Giờ sang Kho Vải phía Đông Nam kiểm nốt hạng mục còn lại.",
-				}])
-		}
-
-	if ch == "map3_day1" and not bool(p["day1CheckedStorage"]) and _near_point("audit_fabric_storage", 46.0):
-		return {
-			"promptVi": "[E] Kiểm kê Kho Vải & Thành phẩm",
-			"run": func() -> void:
-				p["day1CheckedStorage"] = true
-				get_node("/root/GameSession").has_unsaved_changes = true
-				_refresh_hud()
-				var done_both := bool(p["day1CheckedSewing"]) and bool(p["day1CheckedStorage"])
-				hud.start_dialogue([{
-					"speaker": "Sang",
-					"text": "Đủ cả hai khu kho với máy may rồi! Giờ ghé bàn Phòng Quản lý lưu Danh sách hàng hóa rồi ra cổng gặp Chú Bảy tan ca." if done_both else "Kho vải kiểm kê xong xuôi! Còn Khu Máy may ở giữa xưởng nữa thôi.",
-				}])
-		}
-
-	if ch == "map3_day3_afternoon" and not bool(p["day3PreOutageChecked"]) and _near_point("audit_fabric_storage", 48.0):
-		return {
-			"promptVi": "[E] Kiểm điểm hàng chiều Ngày 3",
-			"run": func() -> void:
-				p["day3PreOutageChecked"] = true
-				get_node("/root/GameSession").has_unsaved_changes = true
-				_refresh_hud()
-				hud.start_dialogue([{
-					"speaker": "Sang",
-					"text": "Trời bắt đầu tối sầm với nổi gió rồi... Về Phòng Quản lý lưu Danh sách hàng hóa lại cái đã trước khi trực ca đêm.",
-				}])
-		}
-
-	if _near_point("save_checklist_manager", 44.0):
-		if ch == "map3_day3_afternoon" and bool(p["day3PreOutageChecked"]) and not _day3_outage_triggered:
-			return {
-				"promptVi": "[E] Lưu bắt buộc Danh sách hàng hóa (Trước khi cúp điện)",
-				"run": func() -> void:
-					get_node("/root/GameSession").active_save["checkpointId"] = "day3_pre_outage_saved"
-					get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
-					hud.save_with_confirm_prompt(func(saved: bool) -> void:
-						if not saved:
-							return
-						_day3_outage_triggered = true
-						get_node("/root/GameSession").active_save["chapter"] = "map3_night3"
+				get_tree().reload_current_scene()
+			)
+		)
+	elif ch == "map3_day2" and not bool(p["day2MetChuBay"]):
+		_add_action_candidate(candidates, "npc_chu_bay", 44.0, "[E] Hỏi thăm Chú Bảy", func() -> void:
+			p["day2MetChuBay"] = true
+			get_node("/root/GameSession").has_unsaved_changes = true
+			hud.start_dialogue([
+				{"speaker": "Sang", "text": "Trời ơi Chú Bảy! Sao hôm nay mặt chú tái nhợt, mắt thâm quầng hết vậy chú?!"},
+				{"speaker": "Chú Bảy (Giọng run run)", "text": "Chiều qua cháu vừa tan ca thì có một bà mặc bộ đồ đỏ tới xin việc... Chú thấy ớn lạnh sao đó nên nói xưởng tuyển đủ rồi. Ai dè bả ngẩng lên để lộ cái mặt..."},
+			], func() -> void:
+				var se_js := get_node_or_null("/root/SoundEngine")
+				if se_js != null:
+					se_js.play_sfx("jumpscare_sting", 0.85)
+				hud.show_cutscene({
+					"titleVi": "HỒI TƯỞNG CỦA CHÚ BẢY",
+					"bodyVi": "Dưới bóng đèn cổng lập lòe, gương mặt khó nhận nét người sau làn tóc đen dài áp sát lại...",
+					"isJumpscare": true,
+					"spritePath": "res://assets/sprites/jumpscare_red_dress.png",
+					"autoAdvanceSec": 2.2,
+					"onDone": func() -> void:
 						hud.show_cutscene({
-							"titleVi": "CÚP ĐIỆN — ĐÊM NGÀY 3 BẮT ĐẦU",
-							"bodyVi": "BỤP! Toàn bộ đèn xưởng chợt tắt ngấm giữa cơn mưa gió. Sang bật đèn pin hướng về Hành lang Kính kiểm tra Phòng Điện...",
-							"buttonLabelVi": "Bật đèn pin bước ra hành lang",
-							"onDone": func() -> void: get_node("/root/GameSession").go_to_scene("map3_night"),
-						})
-					)
-			}
-		return {
-			"promptVi": "[E] Lưu tiến độ qua Danh sách hàng hóa",
-			"run": func() -> void:
-				get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
-				hud.save_with_confirm_prompt()
-		}
-
-	if _near_point("npc_chu_bay", 44.0):
-		if ch == "map3_day1" and bool(p["day1CheckedSewing"]) and bool(p["day1CheckedStorage"]):
-			return {
-				"promptVi": "[E] Chào Chú Bảy — Tan ca Ngày 1",
-				"run": func() -> void:
-					hud.start_dialogue([
-						{"speaker": "Sang", "text": "Chú Bảy ơi con kiểm kê đủ hai khu rồi, con xin phép tan ca về nha chú!"},
-						{"speaker": "Chú Bảy", "text": "Ừa giỏi quá! Về nghỉ sớm mai vô xưởng tiếp nghe cháu!"},
-					], func() -> void:
-						get_node("/root/GameSession").active_save["chapter"] = "map3_day2"
-						get_node("/root/GameSession").has_unsaved_changes = true
-						get_tree().reload_current_scene()
-					)
-			}
-		if ch == "map3_day2" and not bool(p["day2MetChuBay"]):
-			return {
-				"promptVi": "[E] Hỏi thăm Chú Bảy",
-				"run": func() -> void:
-					p["day2MetChuBay"] = true
-					get_node("/root/GameSession").has_unsaved_changes = true
-					hud.start_dialogue([
-						{"speaker": "Sang", "text": "Trời ơi Chú Bảy! Sao hôm nay mặt chú tái nhợt, mắt thâm quầng hết vậy chú?!"},
-						{"speaker": "Chú Bảy (Giọng run run)", "text": "Chiều qua cháu vừa tan ca thì có một bà mặc bộ đồ đỏ tới xin việc... Chú thấy ớn lạnh sao đó nên nói xưởng tuyển đủ rồi. Ai dè bả ngẩng lên để lộ cái mặt..."},
-					], func() -> void:
-						var se_js := get_node_or_null("/root/SoundEngine")
-						if se_js != null:
-							se_js.play_sfx("jumpscare_sting", 0.85)
-						hud.show_cutscene({
-							"titleVi": "HỒI TƯỞNG CỦA CHÚ BẢY",
-							"bodyVi": "Dưới bóng đèn cổng lập lòe, gương mặt khó nhận nét người sau làn tóc đen dài áp sát lại...",
-							"isJumpscare": true,
-							"spritePath": "res://assets/sprites/red_dress.png",
-							"autoAdvanceSec": 2.2,
+							"titleVi": "SANG MUA ĐỒ ĂN CHO CHÚ BẢY",
+							"bodyVi": "Thấy chú Bảy vẫn còn hoàn hồn sau cú ngất tối qua, Sang chạy ra mua phần đồ ăn nóng mang về cho chú rồi để chú ngồi nghỉ tại chốt.",
+							"buttonLabelVi": "Quay lại chỗ làm",
 							"onDone": func() -> void:
-								hud.show_cutscene({
-									"titleVi": "SANG MUA ĐỒ ĂN CHO CHÚ BẢY",
-									"bodyVi": "Thấy chú Bảy vẫn còn hoàn hồn sau cú ngất tối qua, Sang chạy ra mua phần đồ ăn nóng mang về cho chú rồi để chú ngồi nghỉ tại chốt.",
-									"buttonLabelVi": "Quay lại chỗ làm",
-									"onDone": func() -> void:
-										_day2_delivered_food = true
-										_refresh_hud()
-								})
+								_day2_delivered_food = true
+								_refresh_hud()
 						})
-					)
-			}
-		return {
-			"promptVi": "[E] Nói chuyện với Chú Bảy",
-			"run": func() -> void:
-				hud.start_dialogue([{
-					"speaker": "Chú Bảy",
-					"text": "Cháu nhớ kiểm đủ cả Khu Máy may lẫn Kho Vải rồi hẵng ra đây tan ca nghe!" if ch == "map3_day1" else "Cháu cứ vô trong làm việc đi, chú ngồi đây thở chút là đỡ liền...",
-				}])
-		}
+				})
+			)
+		)
+	elif ch == "map3_day2" and bool(p["day2Eavesdropped"]):
+		_add_action_candidate(candidates, "npc_chu_bay", 44.0, "[E] Sang Ngày 3 (Hoàn tất Ngày 2)", func() -> void: _show_day2_complete_choice())
+	else:
+		_add_action_candidate(candidates, "npc_chu_bay", 44.0, "[E] Nói chuyện với Chú Bảy", func() -> void:
+			hud.start_dialogue([{
+				"speaker": "Chú Bảy",
+				"text": "Cháu nhớ kiểm đủ cả Khu Máy may lẫn Kho Vải rồi hẵng ra đây tan ca nghe!" if ch == "map3_day1" else "Cháu cứ vô trong làm việc đi, chú ngồi đây thở chút là đỡ liền...",
+			}])
+		)
 
-	if _near_point("npc_chi_tu", 42.0):
-		return {
-			"promptVi": "[E] Trò chuyện với Chị Tư (Tổ trưởng)",
-			"run": func() -> void:
-				hud.start_dialogue([{"speaker": "Chị Tư (Áo xanh ngọc, tóc búi)", "text": "Chào quản lý mới nha! Tụi chị bên tổ may làm quen tay hết rồi, có điều xưởng cũ hay cúp điện ngang hông lắm, cháu nhớ ngó bảng sơ đồ điện treo trên tường sẵn đi."}])
-		}
-	if _near_point("npc_co_ba", 42.0):
-		return {
-			"promptVi": "[E] Trò chuyện với Cô Ba (Vệ sinh)",
-			"run": func() -> void:
-				hud.start_dialogue([{"speaker": "Cô Ba (Áo bà ba màu mận)", "text": "Cháu Sang nè, mấy bữa nay cô quét dọc góc tủ cũ cứ thấy vương mấy sợi chỉ đỏ sẫm lạ lắm... Mà tổ may tuần này đâu có cắt vải màu đỏ đó đâu ta?"}])
-		}
-	if _near_point("npc_sen_lei", 42.0):
-		return {
-			"promptVi": "[E] Trò chuyện với Anh Sen Lei",
-			"run": func() -> void:
-				hud.start_dialogue([{"speaker": "Anh Sen Lei", "text": "Chào cậu quản lý! Vợ chồng tui làm may lâu năm rồi, xưởng này hồi đổi chủ mới thấy yên ổn làm ăn được lắm."}])
-		}
-	if _near_point("npc_su_an", 42.0):
-		return {
-			"promptVi": "[E] Trò chuyện với Chị Su Ân",
-			"run": func() -> void:
-				hud.start_dialogue([{"speaker": "Chị Su Ân (Cài trâm)", "text": "Trời Bến Lức mùa này chiều hay mưa lớn lắm cậu Sang, nhớ giữ sức khỏe nghe."}])
-		}
+	_add_action_candidate(candidates, "npc_chi_tu", 42.0, "[E] Trò chuyện với Chị Tư (Tổ trưởng)", func() -> void:
+		hud.start_dialogue([{"speaker": "Chị Tư (Áo xanh ngọc, tóc búi)", "text": "Chào quản lý mới nha! Tụi chị bên tổ may làm quen tay hết rồi, có điều xưởng cũ hay cúp điện ngang hông lắm, cháu nhớ ngó bảng sơ đồ điện treo trên tường sẵn đi."}])
+	)
+	_add_action_candidate(candidates, "npc_co_ba", 42.0, "[E] Trò chuyện với Cô Ba (Vệ sinh)", func() -> void:
+		hud.start_dialogue([{"speaker": "Cô Ba (Áo bà ba màu mận)", "text": "Cháu Sang nè, mấy bữa nay cô quét dọc góc tủ cũ cứ thấy vương mấy sợi chỉ đỏ sẫm lạ lắm... Mà tổ may tuần này đâu có cắt vải màu đỏ đó đâu ta?"}])
+	)
+	_add_action_candidate(candidates, "npc_sen_lei", 42.0, "[E] Trò chuyện với Anh Sen Lei", func() -> void:
+		hud.start_dialogue([{"speaker": "Anh Sen Lei", "text": "Chào cậu quản lý! Vợ chồng tui làm may lâu năm rồi, xưởng này hồi đổi chủ mới thấy yên ổn làm ăn được lắm."}])
+	)
+	_add_action_candidate(candidates, "npc_su_an", 42.0, "[E] Trò chuyện với Chị Su Ân", func() -> void:
+		hud.start_dialogue([{"speaker": "Chị Su Ân (Cài trâm)", "text": "Trời Bến Lức mùa này chiều hay mưa lớn lắm cậu Sang, nhớ giữ sức khỏe nghe."}])
+	)
 
-	return {}
+	if candidates.is_empty():
+		return {}
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	return candidates[0]

@@ -46,6 +46,106 @@ static func get_subtle_herding_target_room(runtime: Dictionary) -> Variant:
 	return null
 
 
+static func build_walk_grid_from_layers(floor_layer: TileMapLayer, blocking_layers: Array, width: int = 60, height: int = 45) -> Dictionary:
+	var walkable: Dictionary = {}
+	if floor_layer == null:
+		return {"width": width, "height": height, "tileSize": 16, "walkable": walkable}
+	for ty in range(height):
+		for tx in range(width):
+			var cell := Vector2i(tx, ty)
+			if floor_layer.get_cell_source_id(cell) == -1:
+				continue
+			var blocked := false
+			for layer in blocking_layers:
+				if layer == null:
+					continue
+				var td: TileData = (layer as TileMapLayer).get_cell_tile_data(cell)
+				if td != null and td.get_collision_polygons_count(0) > 0:
+					blocked = true
+					break
+			if not blocked:
+				walkable[cell] = true
+	return {"width": width, "height": height, "tileSize": 16, "walkable": walkable}
+
+
+static func build_walk_grid_from_tmj(tmj: Dictionary, colliding_tile_ids: Array = [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 29]) -> Dictionary:
+	var layers: Dictionary = {}
+	for l in tmj.get("layers", []):
+		if String(l.get("type", "")) == "tilelayer":
+			layers[String(l.get("name", ""))] = l
+	var floor_layer: Dictionary = layers.get("floor", {})
+	var width := int(floor_layer.get("width", 60))
+	var height := int(floor_layer.get("height", 45))
+	var floor_data: Array = floor_layer.get("data", [])
+	var walls_data: Array = (layers.get("walls", {}) as Dictionary).get("data", [])
+	var props_data: Array = (layers.get("props_low", {}) as Dictionary).get("data", [])
+	var walkable: Dictionary = {}
+	for i in range(floor_data.size()):
+		if int(floor_data[i]) <= 0:
+			continue
+		var w_gid := int(walls_data[i]) if i < walls_data.size() else 0
+		var p_gid := int(props_data[i]) if i < props_data.size() else 0
+		if w_gid > 0 and colliding_tile_ids.has(w_gid - 1):
+			continue
+		if p_gid > 0 and colliding_tile_ids.has(p_gid - 1):
+			continue
+		walkable[Vector2i(i % width, i / width)] = true
+	return {"width": width, "height": height, "tileSize": 16, "walkable": walkable}
+
+
+static func _snap_to_walkable(walkable: Dictionary, cell: Vector2i) -> Variant:
+	if walkable.has(cell):
+		return cell
+	for r in range(1, 5):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var cand := Vector2i(cell.x + dx, cell.y + dy)
+				if walkable.has(cand):
+					return cand
+	return null
+
+
+static func find_next_waypoint_world(grid: Dictionary, from_pos: Vector2, to_pos: Vector2) -> Vector2:
+	var walkable: Dictionary = grid.get("walkable", {})
+	if walkable.is_empty():
+		return to_pos
+	var ts := int(grid.get("tileSize", 16))
+	var start_raw := Vector2i(floori(from_pos.x / ts), floori(from_pos.y / ts))
+	var goal_raw := Vector2i(floori(to_pos.x / ts), floori(to_pos.y / ts))
+	var start_opt: Variant = _snap_to_walkable(walkable, start_raw)
+	var goal_opt: Variant = _snap_to_walkable(walkable, goal_raw)
+	if start_opt == null or goal_opt == null:
+		return to_pos
+	var start: Vector2i = start_opt
+	var goal: Vector2i = goal_opt
+	if start == goal:
+		return to_pos
+
+	var queue: Array[Vector2i] = [start]
+	var head := 0
+	var came_from: Dictionary = {start: start}
+	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var found := false
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		if cur == goal:
+			found = true
+			break
+		for d in dirs:
+			var nxt: Vector2i = cur + d
+			if walkable.has(nxt) and not came_from.has(nxt):
+				came_from[nxt] = cur
+				queue.append(nxt)
+	if not found:
+		return to_pos
+
+	var step := goal
+	while came_from.get(step, start) != start:
+		step = came_from[step]
+	return Vector2((float(step.x) + 0.5) * ts, (float(step.y) + 0.5) * ts)
+
+
 static func notify_ghost_player_entered_hiding(ghost: Dictionary, spot_id: String, was_in_line_of_sight: bool) -> void:
 	ghost["sawPlayerEnterHidingSpotId"] = spot_id if was_in_line_of_sight else null
 

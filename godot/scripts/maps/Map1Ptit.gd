@@ -23,6 +23,7 @@ func _ready() -> void:
 	hud.set_prompt("[E] Nghe máy  ·  [WASD] Đi lại tự do")
 	var se := get_node_or_null("/root/SoundEngine")
 	if se != null:
+		se.play_scene_stinger(false)
 		se.start_phone_ring()
 
 

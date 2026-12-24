@@ -25,6 +25,7 @@ var _breath_timer := 0.0
 var _heartbeat_timer := 0.0
 var _room_boxes: Dictionary = {}
 var _patrol_routes: Array = []
+var _walk_grid: Dictionary = {}
 var _anim_state: Dictionary = {"row": 0, "timer": 0.0}
 var _ghost_anim_state: Dictionary = {"row": 0, "timer": 0.0}
 
@@ -38,11 +39,16 @@ func _ready() -> void:
 	night_ui.ending_action_selected.connect(_on_ending_action)
 
 	_index_room_boxes_and_routes()
+	_walk_grid = RedDressGhostAI.build_walk_grid_from_layers(
+		get_node_or_null("FloorLayer") as TileMapLayer,
+		[get_node_or_null("WallsLayer"), get_node_or_null("PropsLowLayer")]
+	)
 	var spawn := _get_point("spawn_sang_manager", Vector2(144, 608))
 	player.position = spawn
 
 	_ghost = RedDressGhostAI.create_ghost_runtime("sewing_hall")
-	var ghost_spawn := _get_point("sewing_hall", Vector2(480, 256))
+	var is_manager_reload := String(gs.active_save.get("savePointId", "none")) == "save_checklist_manager"
+	var ghost_spawn := _get_point("ghost_safe_reload_spawn", Vector2(504, 232)) if is_manager_reload else _get_point("sewing_hall", Vector2(480, 256))
 	ghost_body.position = ghost_spawn
 	if not bool(_runtime["save"]["dayProgress"]["tutorialChaseCompleted"]):
 		ghost_body.visible = false
@@ -55,6 +61,7 @@ func _ready() -> void:
 	_refresh_hud()
 	var se := get_node_or_null("/root/SoundEngine")
 	if se != null:
+		se.play_scene_stinger(true)
 		se.start_rain()
 
 	if not bool(_runtime["save"]["dayProgress"]["tutorialChaseCompleted"]):
@@ -168,6 +175,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if Input.is_action_just_pressed("tab_menu"):
+		if hud.is_blocking_input() or night_ui.is_ending_open():
+			return
 		if night_ui.is_panel_open() and bool(_runtime["isTabOpen"]):
 			_runtime["isTabOpen"] = false
 			night_ui.close_active_panel()
@@ -305,12 +314,21 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_flashlight_visuals() -> void:
+	var is_lit := bool(_runtime["flashlightOn"]) and not bool(_runtime["isHiding"])
 	if flashlight_light != null:
-		flashlight_light.enabled = bool(_runtime["flashlightOn"]) and not bool(_runtime["isHiding"])
+		flashlight_light.enabled = is_lit
 		flashlight_light.rotation = _facing_angle
 	if feet_light != null:
 		feet_light.enabled = true
-		feet_light.energy = 0.25 if bool(_runtime["isHiding"]) else 0.55
+		if is_lit:
+			feet_light.energy = 0.45
+			feet_light.texture_scale = 0.85
+		elif bool(_runtime["isHiding"]):
+			feet_light.energy = 0.10
+			feet_light.texture_scale = 0.35
+		else:
+			feet_light.energy = 0.16
+			feet_light.texture_scale = 0.42
 
 
 func _trigger_broken_window() -> void:
@@ -326,10 +344,9 @@ func _trigger_broken_window() -> void:
 	var gs := get_node("/root/GameSession")
 	hud.show_cutscene({
 		"titleVi": "CHOANG!! — CỬA KÍNH VỠ TAN",
-		"bodyVi": "Giữa cơn mưa giông và tia chớp, cửa kính Hành lang Kính vỡ tung! Một bóng người mặc áo đỏ tóc đen dài nhảy thẳng vào hành lang phía trước và thét lên chói tai!",
-		"spritePath": "res://assets/sprites/red_dress.png",
+		"bodyVi": "Giữa cơn mưa giông và tia chớp, cửa kính Hành lang Kính vỡ tung! Một bóng người mặc áo đỏ tóc đen dài lao vào hành lang phía trước!",
 		"buttonLabelVi": "CHẠY NGAY! [Shift]",
-		"isJumpscare": true,
+		"isJumpscare": false,
 		"onDone": func() -> void:
 			gs.save_manager.record_ending_and_cutscene("", "night3_window_break", gs.qa_mode)
 			Endings.resolve_broken_window_cutscene_end(_runtime)
@@ -375,7 +392,11 @@ func _update_ghost_movement(dt: float, herding_room: Variant) -> void:
 				_ghost["waypointIndex"] = 0
 				_ghost["routeIndex"] = (int(_ghost["routeIndex"]) + 1) % _patrol_routes.size()
 
-	var delta_vec := target - ghost_body.position
+	var move_target := target
+	if not bool(_runtime["inTutorialChase"]) and (not _has_wall_los() or ghost_body.position.distance_to(target) > 48.0):
+		move_target = RedDressGhostAI.find_next_waypoint_world(_walk_grid, ghost_body.position, target)
+
+	var delta_vec := move_target - ghost_body.position
 	if delta_vec.length() > 2.0:
 		_ghost_facing = delta_vec.angle()
 		ghost_body.velocity = delta_vec.normalized() * speed
@@ -385,138 +406,151 @@ func _update_ghost_movement(dt: float, herding_room: Variant) -> void:
 		PlayerAnimator.update_sprite_walk(ghost_sprite, Vector2.ZERO, false, dt, _ghost_anim_state, false)
 
 
+func _add_action_candidate(candidates: Array, point_name: String, radius: float, prompt_vi: String, cb: Callable) -> void:
+	var m := points_node.get_node_or_null(point_name) as Marker2D
+	if m == null:
+		return
+	var dist := player.position.distance_to(m.position)
+	if dist <= radius:
+		candidates.append({"dist": dist, "promptVi": prompt_vi, "run": cb})
+
+
 func _find_nearest_action() -> Dictionary:
 	if bool(_runtime["isHiding"]):
 		return {
 			"promptVi": "[E] Bước ra khỏi chỗ nấp",
 			"run": func() -> void:
-				var passed := (not bool(_runtime["inTutorialChase"])) or _tutorial_hide_elapsed >= 2.6
-				var res := GameState.exit_hiding_spot(_runtime, passed)
-				if not bool(res["allowed"]):
-					hud.show_toast(String(res["messageVi"]))
-					return
+				var passed := (not bool(_runtime["inTutorialChase"])) or (_tutorial_cutscene_played and _tutorial_hide_elapsed >= 2.0)
+				var spotted_in_spot := _ghost.get("sawPlayerEnterHidingSpotId", null) != null
+				GameState.exit_hiding_spot(_runtime, passed)
 				player.visible = true
+				var se_exit := get_node_or_null("/root/SoundEngine")
+				if se_exit != null:
+					se_exit.play_door_creak()
 				get_node("/root/GameSession").has_unsaved_changes = bool(_runtime["hasUnsavedChanges"])
 				if not bool(_runtime["inTutorialChase"]):
-					_ghost["state"] = "patrol"
+					if not spotted_in_spot:
+						_ghost["state"] = "patrol"
 					_refresh_hud()
 		}
 
+	var candidates: Array = []
+
 	for h_key in ["hide_tutorial_locker", "hide_sewing_table", "hide_storage_cabinet", "hide_office_cabinet", "hide_restroom_stall"]:
-		if _near_point(h_key, 36.0):
-			var spot: String = String(h_key)
-			return {
-				"promptVi": "[E] Nấp vào bên trong (đèn pin sẽ tự tắt)",
-				"run": func() -> void:
-					var saw := ghost_body.visible and not bool(_runtime["inTutorialChase"]) and _has_wall_los() and ghost_body.position.distance_to(player.position) <= 168.0
-					GameState.enter_hiding_spot(_runtime, spot)
-					RedDressGhostAI.notify_ghost_player_entered_hiding(_ghost, spot, saw)
-					player.visible = false
-			}
+		var spot: String = String(h_key)
+		_add_action_candidate(candidates, spot, 34.0, "[E] Nấp vào bên trong (đèn pin sẽ tự tắt)", func() -> void:
+			var saw := ghost_body.visible and not bool(_runtime["inTutorialChase"]) and _has_wall_los() and ghost_body.position.distance_to(player.position) <= 168.0
+			GameState.enter_hiding_spot(_runtime, spot)
+			RedDressGhostAI.notify_ghost_player_entered_hiding(_ghost, spot, saw)
+			player.visible = false
+			var se_hide := get_node_or_null("/root/SoundEngine")
+			if se_hide != null:
+				se_hide.play_door_creak()
+		)
 
 	for fid in ["frag_1", "frag_2", "frag_3"]:
-		if not (_runtime["save"]["inventory"]["memoryFragmentsCollected"] as Array).has(fid) and _near_point("clue_" + fid, 38.0):
+		if not (_runtime["save"]["inventory"]["memoryFragmentsCollected"] as Array).has(fid):
 			var f_id: String = String(fid)
-			return {
-				"promptVi": "[E] Nhặt mẩu giấy cũ",
-				"run": func() -> void:
-					var res := Puzzles.pickup_memory_fragment(_runtime, f_id)
-					if bool(res["ok"]):
-						_refresh_fragment_markers()
-						get_node("/root/GameSession").has_unsaved_changes = true
-						hud.show_toast("Đã nhặt: " + String(res.get("toastVi", "Mảnh ký ức")))
-			}
-
-	if _near_point("clue_destiny_notebook", 40.0):
-		return {
-			"promptVi": "[E] Kiểm tra tủ đồ cũ của Cô Ba",
-			"run": func() -> void:
-				var res := Puzzles.pickup_destiny_notebook(_runtime)
+			_add_action_candidate(candidates, "clue_" + f_id, 38.0, "[E] Nhặt mẩu giấy cũ", func() -> void:
+				var res := Puzzles.pickup_memory_fragment(_runtime, f_id)
 				if bool(res["ok"]):
+					_refresh_fragment_markers()
 					get_node("/root/GameSession").has_unsaved_changes = true
-					hud.show_toast("Đã tìm thấy: Cuốn sổ định mệnh! (Mở Tab để đọc)")
-				else:
-					hud.show_toast(String(res["messageVi"]))
-		}
+					hud.show_toast("Đã nhặt: " + String(res.get("toastVi", "Mảnh ký ức")))
+			)
 
-	if _near_point("clue_note_power_code", 40.0):
-		return {
-			"promptVi": "[E] Đọc tờ hướng dẫn khóa điện ở Chốt Chú Bảy",
-			"run": func() -> void:
-				hud.start_dialogue([{"speaker": "Tờ hướng dẫn vận hành điện", "text": "«Tủ cầu dao Phòng Điện khóa bằng mã 3 số quen thuộc ngày trực khẩn cấp: 1 – 1 – 2. Khi cúp điện, chốt điện Cửa chính tự khóa cho tới khi cấp nguồn lại.»"}])
-		}
+	_add_action_candidate(candidates, "clue_destiny_notebook", 40.0, "[E] Kiểm tra tủ đồ cũ của Cô Ba", func() -> void:
+		var res := Puzzles.pickup_destiny_notebook(_runtime)
+		if bool(res["ok"]):
+			get_node("/root/GameSession").has_unsaved_changes = true
+			hud.show_toast("Đã tìm thấy: Cuốn sổ định mệnh! (Mở Tab để đọc)")
+		else:
+			hud.show_toast(String(res["messageVi"]))
+	)
 
-	if _near_point("clue_note_breaker_order", 40.0):
-		return {
-			"promptVi": "[E] Xem biển sơ đồ cầu dao Khu Máy may",
-			"run": func() -> void:
-				hud.start_dialogue([{"speaker": "Biển sơ đồ điện xưởng may", "text": "«Thứ tự gạt cầu dao an toàn tránh chập cháy: cần III → cần V → cần VIII. Khi có điện, Phòng Chủ xưởng và các hành lang chính sẽ sáng.»"}])
-		}
+	_add_action_candidate(candidates, "clue_note_power_code", 40.0, "[E] Đọc tờ hướng dẫn khóa điện ở Chốt Chú Bảy", func() -> void:
+		hud.start_dialogue([{"speaker": "Tờ hướng dẫn vận hành điện", "text": "«Tủ cầu dao Phòng Điện khóa bằng mã 3 số quen thuộc ngày trực khẩn cấp: 1 – 1 – 2. Khi cúp điện, chốt điện Cửa chính tự khóa cho tới khi cấp nguồn lại.»"}])
+	)
 
-	if _near_point("puzzle_combo_lock", 36.0) and not bool(_runtime["save"]["puzzles"]["comboLockSolved"]):
-		return {"promptVi": "[E] Mở Khóa số tủ điện", "run": func() -> void: night_ui.open_combo_lock()}
+	_add_action_candidate(candidates, "clue_note_breaker_order", 40.0, "[E] Xem biển sơ đồ cầu dao Khu Máy may", func() -> void:
+		hud.start_dialogue([{"speaker": "Biển sơ đồ điện xưởng may", "text": "«Thứ tự gạt cầu dao an toàn tránh chập cháy: cần III → cần V → cần VIII. Khi có điện, Phòng Chủ xưởng và các hành lang chính sẽ sáng.»"}])
+	)
 
-	if _near_point("puzzle_breaker", 40.0):
-		var unlocked := bool(_runtime["save"]["puzzles"]["comboLockSolved"])
-		return {
-			"promptVi": "[E] Thao tác Bảng Cầu dao / Công tắc điện" if unlocked else "[E] Mở Khóa số tủ điện trước khi gạt cầu dao",
-			"run": func() -> void:
-				if unlocked:
-					night_ui.open_breaker_panel()
-				else:
-					night_ui.open_combo_lock()
-		}
+	if not bool(_runtime["save"]["puzzles"]["comboLockSolved"]):
+		_add_action_candidate(candidates, "puzzle_combo_lock", 36.0, "[E] Mở Khóa số tủ điện", func() -> void: night_ui.open_combo_lock())
 
-	if _near_point("puzzle_safe", 42.0):
-		return {"promptVi": "[E] Kiểm tra Két điện tử Phòng Chủ xưởng", "run": func() -> void: night_ui.open_safe_panel()}
+	var unlocked := bool(_runtime["save"]["puzzles"]["comboLockSolved"])
+	_add_action_candidate(
+		candidates,
+		"puzzle_breaker",
+		40.0,
+		"[E] Thao tác Bảng Cầu dao / Công tắc điện" if unlocked else "[E] Mở Khóa số tủ điện trước khi gạt cầu dao",
+		func() -> void:
+			if unlocked:
+				night_ui.open_breaker_panel()
+			else:
+				night_ui.open_combo_lock()
+	)
 
-	if _near_point("save_checklist_manager", 42.0):
-		return {
-			"promptVi": "[E] Lưu giữa đêm qua Danh sách hàng hóa (Khu An Toàn)",
-			"run": func() -> void:
-				_runtime["save"]["checkpointId"] = "night3_safe_room"
-				_runtime["save"]["savePointId"] = "save_checklist_manager"
-				hud.save_with_confirm_prompt(func(saved: bool) -> void:
-					if saved:
-						_runtime["hasUnsavedChanges"] = false
-				)
-		}
+	_add_action_candidate(candidates, "puzzle_safe", 50.0, "[E] Mở khóa Két điện tử Phòng Chủ xưởng", func() -> void: night_ui.open_safe_panel())
 
-	if _near_point("door_main", 46.0):
-		if bool(_runtime["save"]["doors"]["mainDoorUnlocked"]):
-			return {
-				"promptVi": "[E] Rời xưởng (qua Cửa chính)",
-				"run": func() -> void:
-					var check := Puzzles.can_leave_through_exit(_runtime, "main_door")
-					if bool(check["ok"]):
-						_trigger_escape_ending("main_door")
-					else:
-						hud.show_toast(String(check["messageVi"]))
-			}
-		return {
-			"promptVi": "[E] Thử mở Cửa chính",
-			"run": func() -> void: hud.show_toast("Cửa chính đang bị chốt điện khóa chặt — cần kiểm tra Phòng Điện (Tây Bắc) để cấp điện lại!")
-		}
+	_add_action_candidate(candidates, "save_checklist_manager", 28.0, "[E] Lưu giữa đêm qua Danh sách hàng hóa (Khu An Toàn)", func() -> void:
+		_runtime["save"]["checkpointId"] = "night3_safe_room"
+		_runtime["save"]["savePointId"] = "save_checklist_manager"
+		hud.save_with_confirm_prompt(func(saved: bool) -> void:
+			if saved:
+				_runtime["hasUnsavedChanges"] = false
+		)
+	)
 
-	if _near_point("door_side_gate", 46.0):
-		if bool(_runtime["save"]["doors"]["sideGateUnlocked"]):
-			return {
-				"promptVi": "[E] Rời xưởng (qua Cổng phụ)",
-				"run": func() -> void:
-					var check := Puzzles.can_leave_through_exit(_runtime, "side_gate")
-					if bool(check["ok"]):
-						_trigger_escape_ending("side_gate")
-					else:
-						hud.show_toast(String(check["messageVi"]))
-			}
-		return {
-			"promptVi": "[E] Mở khóa Cổng phụ bằng Chìa khóa két" if bool(_runtime["save"]["inventory"]["hasSideGateKey"]) else "[E] Kiểm tra Cổng phụ",
-			"run": func() -> void:
+	if bool(_runtime["save"]["doors"]["mainDoorUnlocked"]):
+		_add_action_candidate(candidates, "door_main", 46.0, "[E] Rời xưởng (qua Cửa chính)", func() -> void:
+			var se_d := get_node_or_null("/root/SoundEngine")
+			if se_d != null:
+				se_d.play_door_creak()
+			var check := Puzzles.can_leave_through_exit(_runtime, "main_door")
+			if bool(check["ok"]):
+				_trigger_escape_ending("main_door")
+			else:
+				hud.show_toast(String(check["messageVi"]))
+		)
+	else:
+		_add_action_candidate(candidates, "door_main", 46.0, "[E] Thử mở Cửa chính", func() -> void:
+			var se_d := get_node_or_null("/root/SoundEngine")
+			if se_d != null:
+				se_d.play_door_creak()
+			hud.show_toast("Cửa chính đang bị chốt điện khóa chặt — cần kiểm tra Phòng Điện (Tây Bắc) để cấp điện lại!")
+		)
+
+	if bool(_runtime["save"]["doors"]["sideGateUnlocked"]):
+		_add_action_candidate(candidates, "door_side_gate", 46.0, "[E] Rời xưởng (qua Cổng phụ)", func() -> void:
+			var se_d2 := get_node_or_null("/root/SoundEngine")
+			if se_d2 != null:
+				se_d2.play_door_creak()
+			var check := Puzzles.can_leave_through_exit(_runtime, "side_gate")
+			if bool(check["ok"]):
+				_trigger_escape_ending("side_gate")
+			else:
+				hud.show_toast(String(check["messageVi"]))
+		)
+	else:
+		_add_action_candidate(
+			candidates,
+			"door_side_gate",
+			46.0,
+			"[E] Mở khóa Cổng phụ bằng Chìa khóa két" if bool(_runtime["save"]["inventory"]["hasSideGateKey"]) else "[E] Kiểm tra Cổng phụ",
+			func() -> void:
+				var se_d3 := get_node_or_null("/root/SoundEngine")
+				if se_d3 != null:
+					se_d3.play_door_creak()
 				var res := Puzzles.unlock_side_gate(_runtime)
 				hud.show_toast(String(res["messageVi"]))
-		}
+		)
 
-	return {}
+	if candidates.is_empty():
+		return {}
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
+	return candidates[0]
 
 
 func _trigger_bad_ending(cause: String) -> void:
@@ -526,11 +560,12 @@ func _trigger_bad_ending(cause: String) -> void:
 	var se_end := get_node_or_null("/root/SoundEngine")
 	if se_end != null:
 		se_end.stop_rain()
+		se_end.play_sfx("jumpscare_sting", 0.95)
 	var gs := get_node("/root/GameSession")
 	var outcome := Endings.evaluate_bad_ending(cause)
 	gs.save_manager.record_ending_and_cutscene(String(outcome["endingId"]), "", gs.qa_mode)
 	gs.endings_history = gs.save_manager.load_endings_history()
-	night_ui.show_ending_sequence(outcome)
+	night_ui.play_fullscreen_jumpscare_then_game_over(outcome)
 
 
 func _trigger_escape_ending(exit_door: String) -> void:
@@ -549,7 +584,7 @@ func _trigger_escape_ending(exit_door: String) -> void:
 
 func _on_ending_action(action_name: String) -> void:
 	var gs := get_node("/root/GameSession")
-	if action_name == "Quay lại trước đó":
+	if action_name == "Quay lại trước đó" or action_name == "Quay về nơi đã lưu":
 		if gs.qa_mode:
 			gs.start_qa_stage("stage5_night3")
 		elif not gs.continue_real_game():

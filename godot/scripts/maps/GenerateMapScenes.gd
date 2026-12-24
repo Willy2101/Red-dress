@@ -137,6 +137,7 @@ func _add_player(root: Node2D, sprite_path: String, map_px_w: int, map_px_h: int
 	var body := CharacterBody2D.new()
 	body.name = "Player"
 	body.z_index = 50
+	body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	root.add_child(body)
 	body.owner = root
 
@@ -156,9 +157,9 @@ func _add_player(root: Node2D, sprite_path: String, map_px_w: int, map_px_h: int
 
 	var col := CollisionShape2D.new()
 	col.name = "CollisionShape2D"
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(12, 10)
-	col.shape = rect
+	var circ := CircleShape2D.new()
+	circ.radius = 4.5
+	col.shape = circ
 	col.position = Vector2(0, -2)
 	body.add_child(col)
 	col.owner = root
@@ -300,7 +301,7 @@ func _build_map3_day(tileset: TileSet) -> void:
 	root.name = "Map3Day"
 	root.set_script(load("res://scripts/maps/Map3Day.gd"))
 	_populate_tile_layers(root, tmj, tileset)
-	_populate_points(root, tmj, true)
+	_populate_points(root, tmj, false)
 
 	var mw := int(tmj.get("width", 60)) * 16
 	var mh := int(tmj.get("height", 45)) * 16
@@ -341,11 +342,11 @@ func _build_map3_night(tileset: TileSet) -> void:
 	root.name = "Map3Night"
 	root.set_script(load("res://scripts/maps/Map3Night.gd"))
 	_populate_tile_layers(root, tmj, tileset)
-	_populate_points(root, tmj, true)
+	_populate_points(root, tmj, false)
 
 	var dark := CanvasModulate.new()
 	dark.name = "NightDarkness"
-	dark.color = Color(0.08, 0.1, 0.16, 1.0)
+	dark.color = Color(0.0, 0.0, 0.0, 1.0)
 	root.add_child(dark)
 	dark.owner = root
 
@@ -417,8 +418,19 @@ func _build_map3_night(tileset: TileSet) -> void:
 	var ghost := CharacterBody2D.new()
 	ghost.name = "Ghost"
 	ghost.z_index = 55
+	ghost.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	ghost.collision_layer = 0
+	ghost.collision_mask = 1
 	root.add_child(ghost)
 	ghost.owner = root
+	var g_col := CollisionShape2D.new()
+	g_col.name = "CollisionShape2D"
+	var g_circ := CircleShape2D.new()
+	g_circ.radius = 4.5
+	g_col.shape = g_circ
+	g_col.position = Vector2(0, -2)
+	ghost.add_child(g_col)
+	g_col.owner = root
 	var g_sp := Sprite2D.new()
 	g_sp.name = "Sprite2D"
 	g_sp.texture = load("res://assets/sprites/red_dress_walk_sheet.png")

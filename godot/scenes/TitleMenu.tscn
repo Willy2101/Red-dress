@@ -89,6 +89,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 10
 text = "Cài đặt"
 
+[node name="KeysBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Bảng tra phím"
+
 [node name="UpdateBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 10
@@ -108,7 +113,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.04, 0.85)
+color = Color(0.02, 0.02, 0.04, 0.94)
 
 [node name="ModalCard" type="PanelContainer" parent="ModalOverlay"]
 layout_mode = 1
@@ -117,29 +122,36 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -100.0
-offset_right = 160.0
-offset_bottom = 100.0
+offset_left = -175.0
+offset_top = -108.0
+offset_right = 175.0
+offset_bottom = 108.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="ModalOverlay/ModalCard"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="ModalTitle" type="Label" parent="ModalOverlay/ModalCard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_font_sizes/font_size = 10
 text = "TIÊU ĐỀ"
 horizontal_alignment = 1
 
-[node name="ModalBody" type="VBoxContainer" parent="ModalOverlay/ModalCard/VBox"]
+[node name="ModalScroll" type="ScrollContainer" parent="ModalOverlay/ModalCard/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="ModalBody" type="VBoxContainer" parent="ModalOverlay/ModalCard/VBox/ModalScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="ModalCloseBtn" type="Button" parent="ModalOverlay/ModalCard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Đóng"

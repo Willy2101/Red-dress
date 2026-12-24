@@ -26,6 +26,7 @@ func _ready() -> void:
 		"dialogue_tick", "switch_click", "footstep_walk", "footstep_sprint",
 		"pickup_chime", "phone_ring", "heartbeat", "heavy_breath",
 		"jumpscare_sting", "glass_shatter_scream", "rain_ambience", "title_bgm",
+		"scene_sting_day", "scene_sting_night", "door_creak", "breaker_clunk",
 	]:
 		var path: String = AUDIO_DIR + String(fname) + ".wav"
 		if ResourceLoader.exists(path):
@@ -62,12 +63,36 @@ func play_footstep(is_sprinting: bool) -> void:
 	play_sfx("footstep_sprint" if is_sprinting else "footstep_walk", 0.75)
 
 
+func play_scene_stinger(is_night: bool = false) -> void:
+	var clip := "scene_sting_night" if is_night else "scene_sting_day"
+	if not _streams.has(clip):
+		return
+	var p := _sfx_pool[_sfx_idx % _sfx_pool.size()]
+	_sfx_idx += 1
+	p.stream = _streams[clip]
+	p.volume_db = _vol_db("music", 0.65)
+	p.play()
+
+
+func play_door_creak() -> void:
+	play_sfx("door_creak", 0.8)
+
+
+func play_breaker_clunk() -> void:
+	play_sfx("breaker_clunk", 0.85)
+
+
 func start_title_bgm() -> void:
 	if not _streams.has("title_bgm") or _bgm_player.playing:
 		return
 	_bgm_player.stream = _streams["title_bgm"]
 	_bgm_player.volume_db = _vol_db("music", 0.55)
 	_bgm_player.play()
+
+
+func refresh_bgm_volume() -> void:
+	if _bgm_player != null and _bgm_player.playing:
+		_bgm_player.volume_db = _vol_db("music", 0.55)
 
 
 func fade_out_bgm() -> void:

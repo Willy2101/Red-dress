@@ -36,7 +36,7 @@
 
 ---
 
-## 👉 BẠN ĐANG Ở ĐÂY — Chuyển đổi sang Godot 4.7.2 (Chặng G0–G4, giữ nguyên bản Phaser cũ làm đối chiếu)
+## Chuyển đổi sang Godot 4.7.2 (Chặng G0–G4, giữ nguyên bản Phaser cũ làm đối chiếu)
 
 - [x] **G0** Khởi tạo dự án Godot `4.7.2` tại `godot/` (`project.godot`, `scenes/Boot.tscn`, `scripts/Boot.gd`, copy toàn bộ 12 sprite, `red_dress_tileset.png`, 3 map `.tmj`, `config/balance.json`), cài `addons/godot_mcp_toolkit` v1.1.2, chạy import không lỗi và mở Godot Editor (`127.0.0.1:6550`). *(Bằng chứng: `godot_console --headless --editor --quit --path c:\Red-dress\godot` thoát mã `0`, `[MCPServer] listening on 127.0.0.1:6550`, `[MCPRegistry] registered c:/red-dress/godot on port 6550`, ngày 07/12/2026.)*
 - [x] **G1** Chuyển tầng lõi `scripts/core/` (`BalanceConfig.gd`, `GameState.gd`, `SaveManager.gd` 4 tệp tách biệt, `Puzzles.gd`, `Endings.gd`, `QAJump.gd`) và chạy bộ kiểm thử tự động `tests/TestCoreRules.gd` trong Godot. *(Bằng chứng: `godot_console --headless --path c:\Red-dress\godot --script res://tests/TestCoreRules.gd` đạt **48/48 bài test**, 0 lỗi script, ngày 07/12/2026.)*
@@ -46,17 +46,35 @@
 
 ---
 
-## (Lưu trữ đối chiếu) Chặng 4 bản Phaser cũ — Tạm dừng khi chuyển sang Godot 4.7.2
-- [ ] **4.1** Chọn và kiểm chứng khung đóng gói Windows 11 (**Tauri** hoặc **Electron**) + cơ chế lưu cục bộ bền vững tại `%APPDATA%\RED-DRESS-2005\`.
-- [ ] **4.2** Lập trình và kiểm thử kết hợp (**Tầng 3**) toàn bộ luồng kiểm tra mạng, cập nhật bắt buộc 1 bấm, khóa dính (`stickyRequiredVersion`), mất mạng giữa lượt.
-- [ ] **4.3** Diễn tập thực tế quy trình **rút bản lỗi ≤ 1 phút** trên GitHub + đường cứu người đã lỡ cài bản lỗi (đẩy bản ổn định số phiên bản cao hơn + link cài đè giữ nguyên file lưu).
-- [ ] **4.4** Thực hiện **Tầng 4** (bấm thử Windows 11 + bản beta gửi nhóm mời, ghi số liệu thật và thời lượng lượt thoát đầu vào [TESTING.md](./TESTING.md)).
+## Hoàn thiện Hồi tưởng 2002, Màn Kết & Âm thanh (Chặng G5–G6, ngày 15/12/2026)
+
+- [x] **G5** Sửa trọn 10 lỗi phát hiện từ chơi thử thực tế & phản biện `Red-Team Challenger` và xuất lại bản phát hành sạch `godot/build/RED-DRESS-2005.exe`:
+  1. Dời `clue_frag_1` ra sàn trống Khu Máy may (`x=400, y=432`) trên cả `public/assets/maps/map3_factory.{tmx,tmj}`, `godot/assets/maps/map3_factory.tmj` và `Map3Day/Night.tscn`; ưu tiên chọn đồ vật gần Sang nhất và thu bán kính lưu Đêm 3 tránh trùng chỗ xuất hiện.
+  2. Chống kẹt file lưu sau Nghe lỏm Ngày 2 (`Map3Day.gd`), dùng đúng `ghost_safe_reload_spawn` khi tải lưu Đêm 3 và giữ truy đuổi nếu ma thấy Sang chui vào tủ nấp.
+  3. Gắn `CollisionShape2D` cho `Ghost` + thuật toán tìm đường BFS trên lưới `60×45` đọc từ `FloorLayer/WallsLayer/PropsLowLayer` trong `RedDressGhostAI.gd` để ma đi theo hành lang không xuyên tường.
+  4. Sửa giao diện & bàn phím 100%: `ScrollContainer` + cỡ chữ `8 px` + mô tả vết rách cho bảng Ghép mảnh `NightUI`, chặn `Tab` đè `Tạm dừng`, làm đục nền modal, dời `ToastLabel`, ẩn `TopLeftHud` khi cắt cảnh, cắt khung Jumpscare Ngày 2, cân `StageBanner` Map 1, gắn `grab_focus()` toàn bộ menu/câu đố, nhập phím số `0–9` cho Két sắt, tô xanh nút Cầu dao đã gạt, nối nút `Xem gợi ý` + `Bảng tra phím` + đủ 3 thanh âm lượng (`Tổng/Nhạc/Hiệu ứng`) cả ở Menu chính & Tạm dừng, và ẩn `QaBtn` ở bản phát hành release.
+- [x] **G6** Hoàn tất Đợt 2 (mục 11–13) nâng cấp trải nghiệm kể chuyện, kết thúc & âm thanh, và xuất lại `godot/build/RED-DRESS-2005.exe`:
+  1. **Mục 11 — Tranh pixel hồi tưởng 2002 (Chân tướng 2) & 3 mảnh giấy rách khớp răng cưa:** Vẽ 3 tranh pixel hồi tưởng 2002 (`flashback_2002_1..3.png`) hiển thị tuần tự theo từng bước của Chân tướng 2 trong `NightUI` + 3 ảnh mảnh giấy rách khớp nhau (`frag_1_paper.png`, `frag_2_paper.png`, `frag_3_paper.png`) và khung ghép trực quan khi thu thập mảnh.
+  2. **Mục 12 — Màn đen `to be continue...` riêng sau 4 kết thúc thoát:** Thêm `ToBeContinueOverlay` toàn màn hình đen hiển thị sau khi đóng bảng tổng kết của cả 4 kết thúc thoát (`showToBeContinueScreen == true`), tự mở khóa menu chính sau `3.8s` hoặc bấm phím/nút sớm (`[E / Space]`), còn `Kết thúc xấu` giữ nguyên 2 nút tải lại/menu.
+  3. **Mục 13 — Âm thanh mở cảnh, kẽo kẹt cửa/tủ & đóng cầu dao:** Bổ sung `scene_sting_day.wav`, `scene_sting_night.wav`, `door_creak.wav`, `breaker_clunk.wav` (ghi nguồn CC0/tổng hợp tại `godot/assets/audio/PROVENANCE.md`), nối vào `SoundEngine.gd`, các cảnh ngày/đêm và `NightUI.gd`.
+  *(Bằng chứng chạy thật sau Đợt 2 ngày 15/12/2026: **177/177** test Godot (`TestCoreRules` 54, `TestDayScenes` 44, `TestNightAndAI` 48, `TestPlatformAndUpdater` 13, `TestAudioSystem` 18), `npm test` **18/18**, `npm run sim` **560/560** không kẹt; kiểm chứng ảnh chụp OpenGL Đợt 2 `w2_01`–`w2_07` và chạy `godot/build/RED-DRESS-2005.exe --headless --quit` thoát mã `0` (`111,739,224` byte ~ `111.7 MB`), `save_slot.json` & `endings_history.json` nguyên vẹn SHA-256.)*
 
 ---
 
-## Bàn giao Kỹ thuật cho Bước Tiếp Theo (Chặng 4)
+## 👉 BẠN ĐANG Ở ĐÂY — Khóa Mốc An Toàn Hậu Playtest 15/12 & Chuẩn bị Phát hành Beta (Chặng G6.5–G7)
 
-- **Điều kiện mở khóa Chặng 4:** Chủ dự án xác nhận cho phép đóng gói ứng dụng Windows 11 (kiểm chứng chọn **Tauri** hoặc **Electron** trên máy thật) và hoàn thiện luồng cập nhật 1 bấm + diễn tập rút bản lỗi ≤ 1 phút qua GitHub.
-- **Trạng thái gameplay đã hoàn chỉnh từ Chặng 1–3:** Chơi được trọn vẹn từ Menu chính → Map 1 PTIT → Map 2 Cổng xưởng → Map 3 Ngày 1, Ngày 2, Chiều Ngày 3 → **Đêm Ngày 3 sinh tồn + giải đố + 5 kết thúc + `to be continue...` + Menu nhảy 5 chặng nội bộ**.
-- **Trạng thái kiểm chứng (07/12/2026):** `npm run typecheck` (0 lỗi), `npm run build` (`4.13s`), `npm test` (`5/5` tệp, **18/18 bài test đạt**), `npm run sim` (**560/560 lượt không kẹt** trên `map3_factory.tmj`).
-- **Tồn đọng cần xử lý ở Chặng 4:** Mục `2.4` (chủ dự án mở thử Tiled trên máy), kiểm chứng Tauri vs Electron trên Windows 11, nối lưu cục bộ `%APPDATA%\RED-DRESS-2005\`, kiểm thử Tầng 3 (mạng/cập nhật/giữ file lưu) và Tầng 4 (bấm thử Windows 11 & beta). Tệp `ĐỀ TRIẾT.doc` vẫn nguyên vẹn và bị `.gitignore` bỏ qua.
+- [ ] **G6.5** *(Đang giao phiếu [TASK-001](./.agents/pm/tasks/TASK-001-sync-test-build-commit.md))* Sau đợt tinh chỉnh playtest tối 15/12 (`22:15`): đồng bộ `public/assets/maps/map3_factory.tmx` khớp 100% với `map3_factory.tmj`, xóa thư mục vỏ rỗng `rr-project/`, chạy lại trọn bộ 5 test Godot + `npm run typecheck/test/sim`, xuất lại `godot/build/RED-DRESS-2005.exe` mới nhất và commit mốc an toàn cho toàn bộ thay đổi G5–G6 + playtest 15/12.
+- [ ] **G7** *(Chờ `G6.5` đạt)* Thực hiện **Kiểm thử Tầng 4** (chủ dự án bấm thử tay `RED-DRESS-2005.exe` mới trên Windows 11 + mở thử `map3_factory.tmx` trên Tiled), sau đó phát phiếu `TASK-002` gắn URL repo GitHub thật & SHA-256 vào `release-manifest.json` và `UpdaterClient.gd`, diễn tập rút bản lỗi ≤ 1 phút.
+
+---
+
+## (Lưu trữ đối chiếu) Chặng 4 bản Phaser cũ — Đã thay thế bằng Godot 4.7.2 (`ADR-012`)
+- [ ] **4.1–4.4** *(Không còn áp dụng — đã chuyển sang xuất `.exe` trực tiếp bằng Godot 4.7.2 ở G4–G7; giữ nhánh `src/` và `tests/` để đối chiếu kiểm thử `npm test` & `npm run sim`.)*
+
+---
+
+## Bàn giao Kỹ thuật Hiện tại (Godot 4.7.2 & Điều phối PM ↔ Worker)
+
+- **Mô hình vận hành (`ADR-013`):** Quản lý Dự án điều phối qua [.agents/pm/BOARD.md](./.agents/pm/BOARD.md) và là Single Writer cho bộ sổ quản lý; Worker thực hiện đúng phiếu `.agents/pm/tasks/TASK-XXX-*.md` và trả bằng chứng chạy thật vào `.agents/pm/reports/REPORT-XXX-*.md`.
+- **Phiếu đang mở (`READY`):** `TASK-001` (`Godot Gameplay & QA Worker`) — đồng bộ `map3_factory.tmx`, xóa `rr-project/`, tái kiểm chứng toàn bộ, xuất lại `RED-DRESS-2005.exe` mới nhất và commit mốc an toàn.
+- **Tồn đọng chờ sau `TASK-001`:** Bấm thử tay Windows 11 (Tầng 4), mở thử `map3_factory.tmx` trên Tiled (mục `2.4`), và thay placeholder `OWNER/RED-DRESS-2005` / `REPLACE_WITH_REAL_SHA256_AFTER_RELEASE` trong `release-manifest.json` & `UpdaterClient.gd` (`TASK-002`). Tệp cá nhân `ĐỀ TRIẾT.doc` được loại trừ trong `.gitignore` và không có trong kho Git.

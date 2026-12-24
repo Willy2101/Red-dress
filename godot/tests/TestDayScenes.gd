@@ -17,7 +17,7 @@ func _init() -> void:
 	])
 	_verify_scene("res://scenes/Map3Day.tscn", [
 		"FloorLayer", "WallsLayer", "PropsLowLayer", "PropsHighLayer",
-		"RoomLabels", "Player",
+		"Player",
 		"NPCs/ChuBay", "NPCs/ChiTu", "NPCs/CoBa", "NPCs/SenLei", "NPCs/SuAn", "NPCs/WorkerGroup",
 		"Points/spawn_sang_day1", "Points/spawn_sang_manager",
 		"Points/audit_sewing_hall", "Points/audit_fabric_storage",

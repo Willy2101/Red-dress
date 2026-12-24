@@ -11,6 +11,7 @@ func _init() -> void:
 		"dialogue_tick", "switch_click", "footstep_walk", "footstep_sprint",
 		"pickup_chime", "phone_ring", "heartbeat", "heavy_breath",
 		"jumpscare_sting", "glass_shatter_scream", "rain_ambience", "title_bgm",
+		"scene_sting_day", "scene_sting_night", "door_creak", "breaker_clunk",
 	]
 	for c in clips:
 		var path: String = "res://assets/audio/" + String(c) + ".wav"

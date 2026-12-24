@@ -146,6 +146,7 @@ static func toggle_flashlight(runtime: Dictionary) -> bool:
 
 
 static func enter_hiding_spot(runtime: Dictionary, spot_id: String) -> void:
+	runtime["flashlightBeforeHide"] = bool(runtime.get("flashlightOn", true))
 	runtime["isHiding"] = true
 	runtime["hidingSpotId"] = spot_id
 	runtime["flashlightOn"] = false
@@ -155,14 +156,9 @@ static func exit_hiding_spot(runtime: Dictionary, ghost_has_passed_in_tutorial: 
 	if not bool(runtime["isHiding"]):
 		return {"allowed": true}
 
-	if bool(runtime["inTutorialChase"]) and not ghost_has_passed_in_tutorial:
-		return {
-			"allowed": false,
-			"messageVi": "Khoan đã! Ma áo đỏ vẫn còn sát bên ngoài — hãy nấp lại chờ tiếng bước chân đi qua.",
-		}
-
 	runtime["isHiding"] = false
 	runtime["hidingSpotId"] = null
+	runtime["flashlightOn"] = bool(runtime.get("flashlightBeforeHide", true))
 	if bool(runtime["inTutorialChase"]) and ghost_has_passed_in_tutorial:
 		runtime["inTutorialChase"] = false
 		runtime["isBeingChased"] = false
@@ -209,6 +205,30 @@ static func press_esc(runtime: Dictionary) -> String:
 		runtime["isTabOpen"] = false
 		return "closed_tab"
 	return "open_pause_menu"
+
+
+static func get_day_hint_vi(save: Dictionary) -> String:
+	var ch := String(save.get("chapter", "map1_ptit"))
+	var p: Dictionary = save.get("dayProgress", {})
+	if ch == "map1_ptit":
+		return "Bấm [E] (hoặc Space) để nghe điện thoại của Tiến."
+	if ch == "map2_bus_gate":
+		return "Dùng WASD hoặc phím mũi tên đi lên gặp Tiến và Chủ xưởng, rồi bấm [E] chào hỏi."
+	if ch == "map3_day1":
+		if not bool(p.get("day1CheckedSewing", false)) or not bool(p.get("day1CheckedStorage", false)):
+			return "Tìm và bấm [E] kiểm kê cả Khu Máy may chính (giữa xưởng) lẫn Kho Vải (Đông Nam)."
+		return "Đã kiểm kê đủ 2 khu — bạn có thể lưu ở Phòng Quản lý (Tây Nam) rồi ra cổng gặp Chú Bảy «Tan ca»."
+	if ch == "map3_day2":
+		if not bool(p.get("day2MetChuBay", false)):
+			return "Ra Sảnh vào (phía Nam) bấm [E] hỏi thăm Chú Bảy."
+		if not bool(p.get("day2Eavesdropped", false)):
+			return "Quay về phía Kho Vải (lối Đông Nam) để nghe câu chuyện của nhóm công nhân mới."
+		return "Đã xong diễn biến Ngày 2 — ra Phòng Quản lý hoặc gặp Chú Bảy để lưu và chuyển sang Ngày 3."
+	if ch == "map3_day3_afternoon":
+		if not bool(p.get("day3PreOutageChecked", false)):
+			return "Đi tới Kho Vải (Đông Nam) kiểm điểm hàng chiều Ngày 3."
+		return "Về Phòng Quản lý (Tây Nam) lưu bắt buộc Danh sách hàng hóa trước khi trời tối."
+	return get_contextual_hint_vi({"save": save, "inTutorialChase": not bool(p.get("tutorialChaseCompleted", false))})
 
 
 static func get_contextual_hint_vi(runtime: Dictionary) -> String:

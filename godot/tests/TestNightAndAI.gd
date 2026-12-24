@@ -89,12 +89,35 @@ func _test_map3_night_scene() -> void:
 	_assert(inst != null, "instantiate Map3Night.tscn")
 	for req in [
 		"NightDarkness", "Player", "Player/FlashlightCone", "Player/FeetGlow",
-		"Ghost", "Ghost/LineOfSight", "PoweredLights", "FragmentMarkers",
+		"Ghost", "Ghost/CollisionShape2D", "Ghost/LineOfSight", "PoweredLights", "FragmentMarkers",
 		"GameHUD", "NightUI",
+		"NightUI/Root/PuzzleOverlay/Card/VBox/BodyScroll/Body",
+		"NightUI/Root/PuzzleOverlay/Card/VBox/FooterRow/HintBtn",
+		"NightUI/Root/EndingOverlay/Card/VBox/FlashbackImage",
+		"NightUI/Root/ToBeContinueOverlay/CenterBox/TbcTitle",
+		"GameHUD/Root/TabOverlay/Card/VBox/TabScroll/TabBody",
+		"GameHUD/Root/PauseOverlay/Card/VBox/HintBtn",
+		"GameHUD/Root/PauseOverlay/Card/VBox/KeysBtn",
+		"GameHUD/Root/PauseOverlay/Card/VBox/SettingsBtn",
 		"Points/zone_tutorial_window_break", "Points/hide_tutorial_locker",
 		"Points/puzzle_combo_lock", "Points/puzzle_breaker", "Points/puzzle_safe",
 		"Points/clue_frag_1", "Points/clue_frag_2", "Points/clue_frag_3",
 		"Points/clue_destiny_notebook", "Points/door_main", "Points/door_side_gate",
 	]:
 		_assert(inst.get_node_or_null(String(req)) != null, "Map3Night has " + String(req))
+
+	var frag1 := (inst.get_node("Points/clue_frag_1") as Marker2D).position
+	var hide_tbl := (inst.get_node("Points/hide_sewing_table") as Marker2D).position
+	_assert(frag1.distance_to(hide_tbl) >= 48.0, "clue_frag_1 separated from hide_sewing_table (>= 48px)")
+
+	var tmj := JSON.parse_string(FileAccess.get_file_as_string("res://assets/maps/map3_factory.tmj")) as Dictionary
+	var grid := RedDressGhostAI.build_walk_grid_from_tmj(tmj)
+	var walkable: Dictionary = grid["walkable"]
+	_assert(walkable.size() > 300, "walkable grid built from tmj")
+	var start_pos := (inst.get_node("Points/sewing_hall") as Marker2D).position
+	for dest_name in ["lobby_guard", "fabric_storage", "electrical_room", "owner_office", "restroom_old_storage", "glass_corridor"]:
+		var dest_pos := (inst.get_node("Points/" + dest_name) as Marker2D).position
+		var wp := RedDressGhostAI.find_next_waypoint_world(grid, start_pos, dest_pos)
+		var wp_cell := Vector2i(floori(wp.x / 16.0), floori(wp.y / 16.0))
+		_assert(walkable.has(wp_cell), "ghost BFS next tile is walkable toward " + dest_name)
 	inst.free()

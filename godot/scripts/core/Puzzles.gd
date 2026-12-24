@@ -7,6 +7,12 @@ const FRAGMENT_DISPLAY_NAMES := {
 	"frag_3": "Mảnh ký ức (mép dưới)",
 }
 
+const FRAGMENT_TEAR_CLUES := {
+	"frag_1": "Mảnh 1 (Mép trên thẳng, có tiêu đề «HỒ SƠ 2002», rách răng cưa ở cạnh dưới)",
+	"frag_2": "Mảnh 2 (Rách cả cạnh trên lẫn cạnh dưới, ghi «...can ngăn ẩu đả và bị đâm...»)",
+	"frag_3": "Mảnh 3 (Cạnh dưới phẳng có chữ ký nhân chứng, rách khớp cạnh trên)",
+}
+
 const EXPECTED_BOARD_ORDER := ["frag_1", "frag_2", "frag_3"]
 
 

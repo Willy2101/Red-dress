@@ -141,7 +141,8 @@ func _test_survival_and_tutorial_protection() -> void:
 
 	GameState.enter_hiding_spot(rt, "hide_tutorial_locker")
 	_assert(not bool(rt["flashlightOn"]), "flashlight turns off on hide")
-	_assert(not bool(GameState.exit_hiding_spot(rt, false)["allowed"]), "blocks early exit before ghost passes")
+	_assert(bool(GameState.exit_hiding_spot(rt, false)["allowed"]) and bool(rt["inTutorialChase"]), "allows free exit anytime while keeping tutorial active if ghost has not passed")
+	GameState.enter_hiding_spot(rt, "hide_tutorial_locker")
 	_assert(bool(GameState.exit_hiding_spot(rt, true)["allowed"]) and not bool(rt["inTutorialChase"]), "allows exit after ghost passes and completes tutorial")
 
 	# Real chase sanity drain & Esc priority
@@ -159,3 +160,12 @@ func _test_qa_jump_stages() -> void:
 	_assert(QAJump.QA_STAGES.size() == 5, "QA jump has 5 stages")
 	var s5 := QAJump.build_qa_stage_save("stage5_night3")
 	_assert(String(s5["chapter"]) == "map3_night3" and String(s5["savePointId"]) == "save_checklist_manager", "stage5_night3 starts at manager room pre-outage")
+
+	var day_save := GameState.create_initial_save_slot()
+	for ch in ["map1_ptit", "map2_bus_gate", "map3_day1", "map3_day2", "map3_day3_afternoon"]:
+		day_save["chapter"] = ch
+		_assert(GameState.get_day_hint_vi(day_save).length() > 10, "day hint available for " + String(ch))
+	day_save["chapter"] = "map3_day2"
+	day_save["dayProgress"]["day2MetChuBay"] = true
+	day_save["dayProgress"]["day2Eavesdropped"] = true
+	_assert(GameState.get_day_hint_vi(day_save).contains("Ngày 3"), "day 2 post-eavesdrop hint guides to Day 3")

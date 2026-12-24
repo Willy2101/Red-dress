@@ -6,11 +6,11 @@
 
 ## 👉 BẠN ĐANG Ở ĐÂY
 
-- **Vừa hoàn thành (Chặng G4 — Hoàn tất đóng gói `.exe` Windows 11 từ Godot, Lưu `%APPDATA%\RED-DRESS-2005\` & Cập nhật GitHub):**
-  - Đã xuất thành công tệp chạy độc lập **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** (`109.6 MB`, chạy thẳng trên Windows 11 không cần cài thêm phần mềm).
-  - Toàn bộ file lưu tiến độ (`save_slot.json`, `endings_history.json`, `settings.json`, `updater_state.json`, `qa_temp_slot.json`) tự động lưu an toàn vào **`%APPDATA%\RED-DRESS-2005\`** (cài đè bản mới không mất file lưu).
-  - Đã gắn bộ kiểm tra cập nhật GitHub (`UpdaterClient.gd` + `release-manifest.json` + nút *Kiểm tra cập nhật* ngoài Menu chính) và kiểm thử toàn bộ **135/135** bài kiểm tra tự động đạt 100%.
-- **Bước kế tiếp (Bấm thử bản `.exe` thật & Phát hành Beta):** Mở chạy thử `C:\Red-dress\godot\build\RED-DRESS-2005.exe`, sau đó điền tên repo GitHub thật của bạn vào `DEFAULT_MANIFEST_URL` và `release-manifest.json` trước khi gửi bạn bè chơi thử.
+- **Đã xong (Chặng G0–G6 trên Godot 4.7.2, ngày 15/12/2026):**
+  - Hoàn thiện trọn bộ 3 Map (Ban ngày + Đêm Ngày 3), AI Ma áo đỏ đi hành lang không xuyên tường, 3 tranh pixel hồi tưởng năm 2002, 3 mảnh giấy rách khớp răng cưa, màn đen `to be continue...`, 16 âm thanh WAV kèm nguồn `PROVENANCE.md` và đợt tinh chỉnh playtest tối 15/12 (bóng tối đen tuyệt đối + giữ ánh sáng mờ dưới chân, sửa va chạm góc tường, dời bàn & gỡ 75 ô tường ngang thừa, nâng cấp jumpscare).
+- **Đang thực hiện (Chặng G6.5 — Phiếu `TASK-001`, ngày 24/12/2026):**
+  - Đã giao phiếu [.agents/pm/tasks/TASK-001-sync-test-build-commit.md](./.agents/pm/tasks/TASK-001-sync-test-build-commit.md) cho `Godot Gameplay & QA Worker`: đồng bộ lại `map3_factory.tmx` khớp `.tmj`, xóa vỏ rỗng `rr-project/`, chạy lại toàn bộ test, xuất lại `C:\Red-dress\godot\build\RED-DRESS-2005.exe` mới nhất và lưu mốc Git an toàn.
+- **Bước kế tiếp (Chặng G7):** Sau khi Quản lý nghiệm thu `TASK-001` đạt, bạn bấm thử file `.exe` mới trên Windows 11 thật; ưng ý rồi mới phát `TASK-002` gắn link GitHub thật để gửi Beta cho bạn bè.
 
 ---
 
@@ -49,8 +49,10 @@
 
 ---
 
-## Câu lệnh mẫu để bắt đầu bước tiếp theo (Chặng 4)
+## Cách phối hợp Quản lý Dự án ↔ Worker (quy trình chuẩn hiện tại)
 
-Bạn có thể chạy `npm run dev` rồi bấm **«Menu nhảy 5 chặng (Nội bộ) → 5. Đêm Ngày 3»** để chơi thử ngay màn Ma áo đỏ, đèn pin và giải đố. Khi sẵn sàng đóng gói game thành file chạy Windows 11 và làm cập nhật GitHub 1 phút, bạn nhắn:
+1. **Quản lý Dự án** lập phiếu việc tại `.agents/pm/tasks/TASK-XXX-*.md` và đưa bạn 1 câu lệnh ngắn.
+2. Bạn mở một phiên AI Agent mới, dán đúng câu lệnh đó để **Worker** làm và ghi bằng chứng chạy thật vào `.agents/pm/reports/REPORT-XXX-*.md`.
+3. Worker làm xong, bạn quay lại phiên **Quản lý Dự án** nhắn: **«Worker đã xong `TASK-XXX`, hãy nghiệm thu báo cáo.»** để Quản lý tự kiểm chứng và đồng bộ lại 4 cuốn sổ.
 
-> **«Cho phép bắt đầu Chặng 4 trong TASKS.md: kiểm chứng chọn công cụ đóng gói Windows 11, gắn cập nhật GitHub 1 bấm + rút bản lỗi 1 phút, và chạy kiểm thử Tầng 3–4.»**
+*(Gợi ý ngay bây giờ: Chạy phiếu **`TASK-001`** trước, nghiệm thu xong mới bấm thử `C:\Red-dress\godot\build\RED-DRESS-2005.exe` trên Windows 11 và làm `TASK-002` phát hành Beta GitHub.)*
