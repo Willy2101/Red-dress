@@ -4,11 +4,17 @@ var _passed := 0
 var _failed := 0
 
 
-func _init() -> void:
+func _initialize() -> void:
+	call_deferred("_run_all")
+
+
+func _run_all() -> void:
 	_test_appdata_dir()
 	_test_updater_flow_and_recall()
 	_test_title_menu_with_update_btn()
 	print("GODOT_PLATFORM_UPDATER_TESTS: %d passed, %d failed" % [_passed, _failed])
+	await process_frame
+	await process_frame
 	quit(0 if _failed == 0 else 1)
 
 
@@ -52,7 +58,7 @@ func _test_updater_flow_and_recall() -> void:
 				"latestVersion": "0.1.1",
 				"allowedVersions": ["0.1.0", "0.1.1"],
 				"recalledVersions": [],
-				"downloadUrl": "https://github.com/OWNER/RED-DRESS-2005/releases/download/v0.1.1/app.zip",
+				"downloadUrl": "https://github.com/Willy2101/Red-dress/releases/download/v0.1.1/app.zip",
 				"sha256": "abc123",
 			},
 		},
@@ -72,7 +78,7 @@ func _test_updater_flow_and_recall() -> void:
 				"latestVersion": "0.1.0",
 				"allowedVersions": ["0.1.0"],
 				"recalledVersions": ["0.1.1"],
-				"downloadUrl": "https://github.com/OWNER/RED-DRESS-2005/releases/download/v0.1.0/app.zip",
+				"downloadUrl": "https://github.com/Willy2101/Red-dress/releases/download/v0.1.0/app.zip",
 				"sha256": "abc123",
 			},
 		},
@@ -91,5 +97,34 @@ func _test_title_menu_with_update_btn() -> void:
 	_assert(packed != null, "load TitleMenu.tscn")
 	if packed != null:
 		var inst := packed.instantiate()
+		root.add_child(inst)
 		_assert(inst.get_node_or_null("Layout/MainPanel/ButtonColumn/UpdateBtn") != null, "TitleMenu has UpdateBtn")
+		_assert(inst.get_node_or_null("SettingsModal") != null, "TitleMenu has shared SettingsModal")
+
+		# UI-05: Updater dialog renders all action buttons from decision["buttonsVi"]
+		var sm := SaveManager.new("user://", true)
+		var d_off := UpdaterClient.evaluate_startup_update(sm, "0.1.0", {"isOnline": false})
+		inst.render_updater_decision(d_off, "0.1.0")
+		var btn_labels: Array = []
+		for c in inst.modal_body.get_children():
+			if c is Button:
+				btn_labels.append((c as Button).text)
+		_assert(btn_labels.has("Kiểm tra lại") and btn_labels.has("Thoát game"), "Updater offline renders Kiểm tra lại & Thoát game buttons")
+
+		var d_err := UpdaterClient.evaluate_startup_update(sm, "0.1.0", {"isOnline": true, "manifestResult": {"ok": false}})
+		inst.render_updater_decision(d_err, "0.1.0")
+		btn_labels.clear()
+		for c in inst.modal_body.get_children():
+			if c is Button:
+				btn_labels.append((c as Button).text)
+		_assert(btn_labels.has("Chơi bản hiện tại") and btn_labels.has("Thử kiểm tra lại"), "Updater manifest error renders Chơi bản hiện tại & Thử kiểm tra lại")
+
+		# UI-15: Endings list never exposes total ending count (/5)
+		inst._on_endings_pressed()
+		var end_texts: Array = []
+		for c in inst.modal_body.get_children():
+			if c is Label:
+				end_texts.append((c as Label).text)
+		_assert(not "\n".join(PackedStringArray(end_texts)).contains("/5"), "Endings list never leaks total count /5")
+		root.remove_child(inst)
 		inst.free()

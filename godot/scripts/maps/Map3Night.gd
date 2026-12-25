@@ -164,6 +164,10 @@ func _refresh_hud() -> void:
 func _physics_process(delta: float) -> void:
 	if _ending_triggered:
 		return
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.has_method("is_transitioning") and gs.is_transitioning():
+		player.velocity = Vector2.ZERO
+		return
 	var dt := minf(delta, 0.05)
 
 	if Input.is_action_just_pressed("pause_menu"):
@@ -424,6 +428,8 @@ func _find_nearest_action() -> Dictionary:
 				var spotted_in_spot := _ghost.get("sawPlayerEnterHidingSpotId", null) != null
 				GameState.exit_hiding_spot(_runtime, passed)
 				player.visible = true
+				if player_sprite != null:
+					player_sprite.visible = true
 				var se_exit := get_node_or_null("/root/SoundEngine")
 				if se_exit != null:
 					se_exit.play_door_creak()
@@ -438,11 +444,13 @@ func _find_nearest_action() -> Dictionary:
 
 	for h_key in ["hide_tutorial_locker", "hide_sewing_table", "hide_storage_cabinet", "hide_office_cabinet", "hide_restroom_stall"]:
 		var spot: String = String(h_key)
-		_add_action_candidate(candidates, spot, 34.0, "[E] Nấp vào bên trong (đèn pin sẽ tự tắt)", func() -> void:
+		_add_action_candidate(candidates, spot, 40.0, "[E] Nấp vào bên trong (đèn pin sẽ tự tắt)", func() -> void:
 			var saw := ghost_body.visible and not bool(_runtime["inTutorialChase"]) and _has_wall_los() and ghost_body.position.distance_to(player.position) <= 168.0
 			GameState.enter_hiding_spot(_runtime, spot)
 			RedDressGhostAI.notify_ghost_player_entered_hiding(_ghost, spot, saw)
 			player.visible = false
+			if player_sprite != null:
+				player_sprite.visible = false
 			var se_hide := get_node_or_null("/root/SoundEngine")
 			if se_hide != null:
 				se_hide.play_door_creak()
@@ -472,18 +480,18 @@ func _find_nearest_action() -> Dictionary:
 		hud.start_dialogue([{"speaker": "Tờ hướng dẫn vận hành điện", "text": "«Tủ cầu dao Phòng Điện khóa bằng mã 3 số quen thuộc ngày trực khẩn cấp: 1 – 1 – 2. Khi cúp điện, chốt điện Cửa chính tự khóa cho tới khi cấp nguồn lại.»"}])
 	)
 
-	_add_action_candidate(candidates, "clue_note_breaker_order", 40.0, "[E] Xem biển sơ đồ cầu dao Khu Máy may", func() -> void:
+	_add_action_candidate(candidates, "clue_note_breaker_order", 46.0, "[E] Xem biển sơ đồ cầu dao Khu Máy may", func() -> void:
 		hud.start_dialogue([{"speaker": "Biển sơ đồ điện xưởng may", "text": "«Thứ tự gạt cầu dao an toàn tránh chập cháy: cần III → cần V → cần VIII. Khi có điện, Phòng Chủ xưởng và các hành lang chính sẽ sáng.»"}])
 	)
 
 	if not bool(_runtime["save"]["puzzles"]["comboLockSolved"]):
-		_add_action_candidate(candidates, "puzzle_combo_lock", 36.0, "[E] Mở Khóa số tủ điện", func() -> void: night_ui.open_combo_lock())
+		_add_action_candidate(candidates, "puzzle_combo_lock", 42.0, "[E] Mở Khóa số tủ điện", func() -> void: night_ui.open_combo_lock())
 
 	var unlocked := bool(_runtime["save"]["puzzles"]["comboLockSolved"])
 	_add_action_candidate(
 		candidates,
 		"puzzle_breaker",
-		40.0,
+		42.0,
 		"[E] Thao tác Bảng Cầu dao / Công tắc điện" if unlocked else "[E] Mở Khóa số tủ điện trước khi gạt cầu dao",
 		func() -> void:
 			if unlocked:
@@ -494,7 +502,7 @@ func _find_nearest_action() -> Dictionary:
 
 	_add_action_candidate(candidates, "puzzle_safe", 50.0, "[E] Mở khóa Két điện tử Phòng Chủ xưởng", func() -> void: night_ui.open_safe_panel())
 
-	_add_action_candidate(candidates, "save_checklist_manager", 28.0, "[E] Lưu giữa đêm qua Danh sách hàng hóa (Khu An Toàn)", func() -> void:
+	_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Lưu giữa đêm qua Danh sách hàng hóa (Khu An Toàn)", func() -> void:
 		_runtime["save"]["checkpointId"] = "night3_safe_room"
 		_runtime["save"]["savePointId"] = "save_checklist_manager"
 		hud.save_with_confirm_prompt(func(saved: bool) -> void:

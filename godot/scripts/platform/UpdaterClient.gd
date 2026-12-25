@@ -1,7 +1,7 @@
 class_name UpdaterClient
 extends RefCounted
 
-const DEFAULT_MANIFEST_URL := "https://raw.githubusercontent.com/OWNER/RED-DRESS-2005/main/release-manifest.json"
+const DEFAULT_MANIFEST_URL := "https://raw.githubusercontent.com/Willy2101/Red-dress/main/release-manifest.json"
 
 
 static func compare_semver(a: String, b: String) -> int:

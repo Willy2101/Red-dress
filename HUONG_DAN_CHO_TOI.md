@@ -6,11 +6,12 @@
 
 ## 👉 BẠN ĐANG Ở ĐÂY
 
-- **Vừa hoàn thành & nghiệm thu đạt (Chặng G6.5 — Phiếu `TASK-001`, ngày 24/12/2026):**
-  - Đã đồng bộ lại bản đồ Tiled `map3_factory.tmx` khớp 100% với bản mới nhất, xóa sạch thư mục vỏ rỗng `rr-project/`, chạy kiểm tra lại **176/176** bài test Godot + **18/18** Vitest + **560/560** lượt giả lập không kẹt, xuất lại bản **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** mới nhất (`24/12/2026`, `111.7 MB`, giữ nguyên 100% file lưu thật) và lưu mốc Git an toàn `60fc299`.
-- **Bước kế tiếp (Chặng G7 — Bấm thử tay trên Windows 11 & chuẩn bị Beta GitHub):**
-  - Bạn mở chơi thử **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** trên máy Windows 11 (kiểm tra cảm giác đi lại, bóng tối, câu đố, âm thanh, kết thúc) và có thể mở thử `public\assets\maps\map3_factory.tmx` trên Tiled.
-  - Nếu có lỗi cần chỉnh, báo Quản lý phát phiếu sửa; nếu đã ưng ý, gửi link kho GitHub của bạn để Quản lý phát phiếu **`TASK-002`** gắn tự động cập nhật Beta.
+- **Vừa hoàn thành & nghiệm thu đạt (Chặng G7.2b — Phiếu `TASK-007` Hitbox 3 Map, Dấu `!`, Chuyển cảnh Điện ảnh & 2 Tranh 2005, ngày 25/12/2026):**
+  - Sang đã bị chặn chuẩn mép ghế ở Map 1 & tường rào ở Map 2; biển sơ đồ cầu dao Khu Máy may & điểm lưu Phòng Quản lý đã căn chuẩn khớp 100% cả 3 bản map Tiled; ẩn Chú Bảy Chiều Ngày 3 & ẩn Sang khi nấp tủ.
+  - Ô vuông vàng Map 1 đã thành biểu tượng dấu **`!`** sắc nét; toàn bộ chuyển Map & chuyển Ngày có **Thẻ Chương điện ảnh + Camera lướt nhẹ + viền Letterbox** kèm **2 tranh cắt cảnh 2005** (`cutscene_bus_2005.png` & `cutscene_blackout_2005.png`) rất đẹp.
+  - Bằng chứng: **`243/243`** bài test Godot + **`21/21`** Vitest (`asset-sync` 3/3) + **`560/560`** giả lập không kẹt + **6/6 ảnh OpenGL** kiểm chứng thật; ô lưu thật bất biến 100%.
+- **Bước kế tiếp (Chặng G7.3 — Bạn chọn thứ tự):**
+  - Nên **commit mốc an toàn lên GitHub** ngay cho đợt nâng cấp lớn vừa xong (`TASK-002` + `TASK-005` + `TASK-007`), rồi chạy tiếp **`TASK-006`** (Âm thanh `AUD-01..08`) và **`TASK-008`** (3 đòn cắt cảnh tại chỗ, bảng đố lộ hành lang & thoại miền Tây 3 ngày).
 
 ---
 
@@ -55,4 +56,4 @@
 2. Bạn mở một phiên AI Agent mới, dán đúng câu lệnh đó để **Worker** làm và ghi bằng chứng chạy thật vào `.agents/pm/reports/REPORT-XXX-*.md`.
 3. Worker làm xong, bạn quay lại phiên **Quản lý Dự án** nhắn: **«Worker đã xong `TASK-XXX`, hãy nghiệm thu báo cáo.»** để Quản lý tự kiểm chứng và đồng bộ lại 4 cuốn sổ.
 
-*(Gợi ý ngay bây giờ: Chạy thử **`C:\Red-dress\godot\build\RED-DRESS-2005.exe`** bản ngày `24/12/2026` trên Windows 11; khi sẵn sàng phát hành Beta, nhắn Quản lý link kho GitHub để phát phiếu **`TASK-002`**.)*
+*(Gợi ý ngay bây giờ: Commit mốc an toàn lên GitHub trước, sau đó duyệt chạy song song **`TASK-006`** (Âm thanh) + **`TASK-008`** (3 đòn cắt cảnh/thoại 3 ngày) — rồi xuất `.exe` bản mới nhất để chơi thử!)*

@@ -37,6 +37,8 @@ func _ready() -> void:
 		"titleVi": "BẾN XE MIỀN TÂY → BẾN LỨC, LONG AN (2005)",
 		"bodyVi": "Sáng hôm sau, Sang xách ba lô lên chuyến xe khách sớm về Bến Lức. Tiến đón Sang ngay đầu đường nhựa dẫn vào cổng xưởng may của chú mình.",
 		"buttonLabelVi": "Xuống xe tới cổng xưởng",
+		"imagePath": "res://assets/sprites/cutscene_bus_2005.png",
+		"useLetterbox": true,
 		"onDone": func() -> void:
 			hud.show_gameplay_hud("MAP 2 · CỔNG XƯỞNG MAY BẾN LỨC", [
 				"• Theo Tiến tới cổng gặp Chủ xưởng",
@@ -46,6 +48,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.has_method("is_transitioning") and gs.is_transitioning():
+		player.velocity = Vector2.ZERO
+		return
+
 	if Input.is_action_just_pressed("pause_menu"):
 		hud.handle_esc()
 		return
@@ -99,9 +106,17 @@ func _physics_process(delta: float) -> void:
 				{"speaker": "Sang", "text": "Dạ con cảm ơn chú tin tưởng! Con sẽ ráng làm đàng hoàng, kiểm kê rõ ràng từng khu một ạ."},
 				{"speaker": "Tiến", "text": "Rồi tao bàn giao bạn vàng lại cho chú nha. Tao tranh thủ bắt xe về lại thành phố đây, có gì gọi tao nghe Sang!"},
 			], func() -> void:
-				get_node("/root/GameSession").active_save["chapter"] = "map3_day1"
-				get_node("/root/GameSession").has_unsaved_changes = true
-				get_node("/root/GameSession").go_to_scene("map3_day")
+				var gs_next := get_node("/root/GameSession")
+				gs_next.active_save["chapter"] = "map3_day1"
+				gs_next.has_unsaved_changes = true
+				if gs_next.has_method("transition_to_scene"):
+					gs_next.transition_to_scene("map3_day", {
+						"subtitleVi": "XƯỞNG MAY BẾN LỨC · 2005",
+						"titleVi": "NGÀY 1 — NHẬN VIỆC & KIỂM KÊ",
+						"descVi": "Sang bắt đầu ngày làm việc đầu tiên tại xưởng may.",
+					})
+				else:
+					gs_next.go_to_scene("map3_day")
 			)
 	elif _has_moved and not _greeted_owner:
 		hud.set_prompt("")

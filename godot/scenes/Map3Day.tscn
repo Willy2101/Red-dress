@@ -233,7 +233,7 @@ position = Vector2(400, 672)
 metadata/layer_name = "interactables"
 
 [node name="clue_note_breaker_order" type="Marker2D" parent="Points" unique_id=962576301]
-position = Vector2(400, 320)
+position = Vector2(456, 296)
 metadata/layer_name = "interactables"
 
 [node name="audit_sewing_hall" type="Marker2D" parent="Points" unique_id=1377996]

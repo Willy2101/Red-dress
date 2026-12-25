@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/sang_walk_sheet.png" id="4_kse0v"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GameHUD.tscn" id="5_hoa7k"]
 [ext_resource type="Script" path="res://scripts/ui/GameHUD.gd" id="6_jb5y8"]
+[ext_resource type="FontFile" path="res://assets/ui/BeVietnamPro-Bold.ttf" id="7_boldf"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqctf"]
 texture = ExtResource("2_pw3vt")
@@ -104,6 +105,45 @@ border_color = Color(0.98, 0.82, 0.22, 1)
 [sub_resource type="CircleShape2D" id="CircleShape2D_nmh0e"]
 radius = 4.5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phone_excl"]
+bg_color = Color(0.0588235, 0.0901961, 0.164706, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.992157, 0.878431, 0.278431, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_stage"]
+size = Vector2(640, 162)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_tl_tree"]
+size = Vector2(152, 62)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_tr_tree"]
+size = Vector2(152, 62)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_l_chairs"]
+size = Vector2(154, 184)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_r_chairs"]
+size = Vector2(154, 184)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_l_edge"]
+size = Vector2(58, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_r_edge"]
+size = Vector2(58, 256)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_bl_planter"]
+size = Vector2(92, 52)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m1_br_planter"]
+size = Vector2(92, 52)
+
 [node name="Map1Ptit" type="Node2D" unique_id=968055124]
 script = ExtResource("1_f1200")
 
@@ -180,11 +220,60 @@ position_smoothing_enabled = true
 
 [node name="NPCs" type="Node2D" parent="." unique_id=1978529784]
 
-[node name="PhoneIndicator" type="ColorRect" parent="." unique_id=1153785848]
+[node name="CollisionObstacles" type="StaticBody2D" parent="."]
+
+[node name="StageAndBackdrop" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(320, 81)
+shape = SubResource("RectangleShape2D_m1_stage")
+
+[node name="TopLeftTree" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(76, 193)
+shape = SubResource("RectangleShape2D_m1_tl_tree")
+
+[node name="TopRightTree" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(564, 193)
+shape = SubResource("RectangleShape2D_m1_tr_tree")
+
+[node name="LeftChairs" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(135, 328)
+shape = SubResource("RectangleShape2D_m1_l_chairs")
+
+[node name="RightChairs" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(505, 328)
+shape = SubResource("RectangleShape2D_m1_r_chairs")
+
+[node name="LeftEdgeTrees" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(29, 352)
+shape = SubResource("RectangleShape2D_m1_l_edge")
+
+[node name="RightEdgeTrees" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(611, 352)
+shape = SubResource("RectangleShape2D_m1_r_edge")
+
+[node name="BottomLeftPlanter" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(138, 454)
+shape = SubResource("RectangleShape2D_m1_bl_planter")
+
+[node name="BottomRightPlanter" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(502, 454)
+shape = SubResource("RectangleShape2D_m1_br_planter")
+
+[node name="PhoneIndicator" type="PanelContainer" parent="." unique_id=1153785848]
 z_index = 999
-offset_right = 8.0
-offset_bottom = 12.0
-color = Color(0.996, 0.941, 0.541, 1)
+custom_minimum_size = Vector2(18, 20)
+offset_right = 18.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_phone_excl")
+
+[node name="ExclLabel" type="Label" parent="PhoneIndicator"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.992157, 0.878431, 0.278431, 1)
+theme_override_fonts/font = ExtResource("7_boldf")
+theme_override_font_sizes/font_size = 12
+text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GameHUD" type="CanvasLayer" parent="." unique_id=403129386 instance=ExtResource("5_hoa7k")]
 layer = 10

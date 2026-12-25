@@ -4,10 +4,16 @@ var _passed := 0
 var _failed := 0
 
 
-func _init() -> void:
+func _initialize() -> void:
+	call_deferred("_run_all")
+
+
+func _run_all() -> void:
 	_test_ghost_ai_rules()
 	_test_map3_night_scene()
+	_test_night_ui_polish_rules()
 	print("GODOT_NIGHT_AND_AI_TESTS: %d passed, %d failed" % [_passed, _failed])
+	await process_frame
 	quit(0 if _failed == 0 else 1)
 
 
@@ -110,6 +116,12 @@ func _test_map3_night_scene() -> void:
 	var hide_tbl := (inst.get_node("Points/hide_sewing_table") as Marker2D).position
 	_assert(frag1.distance_to(hide_tbl) >= 48.0, "clue_frag_1 separated from hide_sewing_table (>= 48px)")
 
+	var brk_clue := (inst.get_node("Points/clue_note_breaker_order") as Marker2D).position
+	_assert(brk_clue == Vector2(456, 296), "Map3Night clue_note_breaker_order aligned at (456, 296)")
+
+	var m3n_src := FileAccess.get_file_as_string("res://scripts/maps/Map3Night.gd")
+	_assert(m3n_src.contains("player_sprite.visible = false") and m3n_src.contains("player_sprite.visible = true"), "Map3Night hides and restores player_sprite when hiding in locker")
+
 	var tmj := JSON.parse_string(FileAccess.get_file_as_string("res://assets/maps/map3_factory.tmj")) as Dictionary
 	var grid := RedDressGhostAI.build_walk_grid_from_tmj(tmj)
 	var walkable: Dictionary = grid["walkable"]
@@ -121,3 +133,88 @@ func _test_map3_night_scene() -> void:
 		var wp_cell := Vector2i(floori(wp.x / 16.0), floori(wp.y / 16.0))
 		_assert(walkable.has(wp_cell), "ghost BFS next tile is walkable toward " + dest_name)
 	inst.free()
+
+
+func _collect_label_texts(node: Node, out: Array) -> void:
+	if node is Label:
+		out.append((node as Label).text)
+	elif node is Button:
+		out.append((node as Button).text)
+	for child in node.get_children():
+		_collect_label_texts(child, out)
+
+
+func _test_night_ui_polish_rules() -> void:
+	var nui_scene := load("res://scenes/ui/NightUI.tscn") as PackedScene
+	var nui := nui_scene.instantiate()
+	root.add_child(nui)
+
+	# UI-02: HeartbeatVignette is ABOVE PuzzleOverlay and uses ShaderMaterial
+	var puzzle_node: Node = nui.get_node("Root/PuzzleOverlay")
+	var vignette_node: Node = nui.get_node("Root/HeartbeatVignette")
+	_assert(vignette_node.get_index() > puzzle_node.get_index(), "HeartbeatVignette renders ABOVE PuzzleOverlay")
+	_assert((vignette_node as ColorRect).material is ShaderMaterial, "HeartbeatVignette uses radial ShaderMaterial")
+
+	# UI-14: LockerOverlay uses ShaderMaterial on layer 9 (under GameHUD)
+	var locker_node := nui.get_node("LockerLayer/LockerOverlay") as ColorRect
+	_assert(locker_node.material is ShaderMaterial, "LockerOverlay uses 2D slats ShaderMaterial")
+
+	# UI-04 & UI-09: EndingScroll & LINEAR texture filtering on high-res artwork
+	_assert(nui.get_node_or_null("Root/EndingOverlay/Card/VBox/EndingScroll/EndingBody") != null, "EndingBody wrapped in EndingScroll")
+	_assert(nui.flashback_image.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "FlashbackImage uses LINEAR filter")
+	_assert(nui.fullscreen_jumpscare.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "FullscreenJumpscare uses LINEAR filter")
+
+	# Prepare runtime with 3 fragments + Destiny Notebook
+	var save := GameState.create_initial_save_slot()
+	save["chapter"] = "map3_night3"
+	save["dayProgress"]["tutorialChaseCompleted"] = true
+	save["inventory"]["memoryFragmentsCollected"] = ["frag_1", "frag_2", "frag_3"]
+	save["inventory"]["fragmentsAssembled"] = true
+	save["inventory"]["hasDestinyNotebook"] = true
+	var rt := GameState.create_night_runtime(save)
+	nui.attach_runtime(rt)
+
+	# UI-03: Notebook MUST NOT leak 112358 and fragment buttons use neutral A/B/C labels
+	nui.open_fragment_assembly_or_notebook()
+	var texts: Array = []
+	_collect_label_texts(nui.panel_body, texts)
+	var joined := "\n".join(PackedStringArray(texts))
+	_assert(not joined.contains("112358"), "Night Tab NEVER leaks safe password 112358")
+	_assert(joined.contains("1 ? ? 3 5 ?"), "Night Tab shows blurred safe hint 1 ? ? 3 5 ?")
+	_assert(joined.contains("Mảnh A") and joined.contains("Mảnh B") and joined.contains("Mảnh C"), "Fragment board uses neutral Mảnh A/B/C labels")
+	_assert(not nui.bars_box.visible, "SurvivalBars hidden while PuzzleOverlay is open (UI-12)")
+	nui.close_active_panel()
+
+	# UI-06 & UI-13: Combo lock persists partial digits on +/- and auto-opens breaker on 112
+	nui.open_combo_lock()
+	var row: Node = nui.panel_body.get_child(0)
+	var col0_up := row.get_child(0).get_child(0) as Button
+	var col1_up := row.get_child(1).get_child(0) as Button
+	var col2_up := row.get_child(2).get_child(0) as Button
+	col0_up.emit_signal("pressed")
+	col1_up.emit_signal("pressed")
+	col2_up.emit_signal("pressed")
+	col2_up.emit_signal("pressed")
+	_assert(rt["save"]["puzzles"]["comboLockDigits"] == [1, 1, 2], "Combo lock immediately persists partial digits to save on +/-")
+	var confirm_btn := nui.panel_body.get_child(1) as Button
+	confirm_btn.emit_signal("pressed")
+	_assert(str(rt.get("activePuzzlePanel", "")) == "breaker", "Unlocking combo lock 112 auto-opens Breaker panel (UI-13)")
+
+	# UI-09: Breaker progress strip displays III -> V -> VIII
+	var b_texts: Array = []
+	_collect_label_texts(nui.panel_body, b_texts)
+	var b_joined := "\n".join(PackedStringArray(b_texts))
+	_assert(b_joined.contains("III") and b_joined.contains("V") and b_joined.contains("VIII"), "Breaker panel displays live progress strip")
+	nui.close_active_panel()
+
+	# UI-13: ToBeContinueOverlay enforces 0.6s anti-skip cooldown
+	nui._enter_to_be_continue("Về menu RED-DRESS")
+	_assert(nui.tbc_overlay.visible and nui.tbc_skip_btn.disabled, "ToBeContinueOverlay starts with skip button locked during 0.6s cooldown")
+	nui._on_tbc_skip_requested()
+	_assert(nui.tbc_overlay.visible, "ToBeContinueOverlay ignores immediate skip press within 0.6s")
+	nui._tbc_opened_msec -= 700
+	nui._on_tbc_skip_requested()
+	_assert(not nui.tbc_overlay.visible, "ToBeContinueOverlay allows skip after 0.6s cooldown")
+
+	root.remove_child(nui)
+	nui.free()

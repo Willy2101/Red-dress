@@ -3,7 +3,7 @@
 @onready var hud: CanvasLayer = $GameHUD
 @onready var player: CharacterBody2D = $Player
 @onready var player_sprite: Sprite2D = $Player/Sprite2D
-@onready var phone_indicator: ColorRect = $PhoneIndicator
+@onready var phone_indicator: Control = $PhoneIndicator
 
 var _answered := false
 var _blink_t := 0.0
@@ -28,9 +28,17 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.has_method("is_transitioning") and gs.is_transitioning():
+		player.velocity = Vector2.ZERO
+		return
+
 	if not _answered and phone_indicator != null and player != null:
 		_blink_t += delta * 8.0
-		phone_indicator.position = player.position + Vector2(12, -28 + sin(_blink_t) * 3.0)
+		phone_indicator.position = player.position + Vector2(-9.0, -48.0 + sin(_blink_t) * 2.5)
+		phone_indicator.pivot_offset = phone_indicator.size * 0.5
+		var pulse := 1.0 + 0.08 * sin(_blink_t * 1.4)
+		phone_indicator.scale = Vector2(pulse, pulse)
 
 	if Input.is_action_just_pressed("pause_menu"):
 		hud.handle_esc()
@@ -85,8 +93,15 @@ func _physics_process(delta: float) -> void:
 				"text": "Thiệt hôn đó? Gần nhà mà lương ổn vậy thì tao nhận liền! Mai tao bắt xe khách về Bến Lức liền nha mày!",
 			},
 		], func() -> void:
-			var gs := get_node("/root/GameSession")
-			gs.active_save["chapter"] = "map2_bus_gate"
-			gs.has_unsaved_changes = true
-			gs.go_to_scene("map2_gate")
+			var gs_next := get_node("/root/GameSession")
+			gs_next.active_save["chapter"] = "map2_bus_gate"
+			gs_next.has_unsaved_changes = true
+			if gs_next.has_method("transition_to_scene"):
+				gs_next.transition_to_scene("map2_gate", {
+					"subtitleVi": "LONG AN · NĂM 2005",
+					"titleVi": "BẾN XE MIỀN TÂY → BẾN LỨC",
+					"descVi": "Sang rời sân lễ PTIT, bắt chuyến xe sớm về xưởng may Bến Lức.",
+				})
+			else:
+				gs_next.go_to_scene("map2_gate")
 		)

@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/GameHUD.gd" id="1_hud"]
+[ext_resource type="FontFile" path="res://assets/ui/BeVietnamPro-SemiBold.ttf" id="2_semibold"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsModal.tscn" id="3_settings"]
 
 [node name="GameHUD" type="CanvasLayer"]
 layer = 10
@@ -20,8 +22,10 @@ visible = false
 layout_mode = 0
 offset_left = 8.0
 offset_top = 8.0
-offset_right = 230.0
-offset_bottom = 52.0
+offset_right = 204.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
 
 [node name="VBox" type="VBoxContainer" parent="Root/TopLeftHud"]
 layout_mode = 2
@@ -30,10 +34,44 @@ theme_override_constants/separation = 2
 [node name="TitleLabel" type="Label" parent="Root/TopLeftHud/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 8
 text = "MAP"
+autowrap_mode = 3
 
 [node name="ObjectivesLabel" type="Label" parent="Root/TopLeftHud/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+text = "• Nhiệm vụ"
+autowrap_mode = 3
+
+[node name="TopRightHud" type="PanelContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/TopRightHud"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopRightTitle" type="Label" parent="Root/TopRightHud/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
+theme_override_font_sizes/font_size = 7
+text = "MỤC TIÊU HIỆN TẠI"
+
+[node name="TopRightBody" type="Label" parent="Root/TopRightHud/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 7
 text = "• Nhiệm vụ"
@@ -47,34 +85,40 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -34.0
-offset_right = 120.0
-offset_bottom = -14.0
+offset_left = -138.0
+offset_top = -38.0
+offset_right = 138.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
 
 [node name="PromptLabel" type="Label" parent="Root/PromptPill"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 8
 text = "[E] Tương tác"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="OverheadBubble" type="PanelContainer" parent="Root"]
 visible = false
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -140.0
-offset_top = 48.0
-offset_right = 140.0
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 0
+offset_left = 130.0
+offset_top = 46.0
+offset_right = 350.0
 offset_bottom = 70.0
-grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"BubblePanel"
 
 [node name="BubbleLabel" type="Label" parent="Root/OverheadBubble"]
+custom_minimum_size = Vector2(204, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.0666667, 0.0941176, 0.152941, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 8
 text = "..."
 horizontal_alignment = 1
@@ -83,17 +127,22 @@ autowrap_mode = 3
 [node name="ToastLabel" type="Label" parent="Root"]
 visible = false
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 7
 anchor_left = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-offset_left = -170.0
-offset_top = 68.0
-offset_right = 170.0
-offset_bottom = 96.0
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -66.0
+offset_right = 180.0
+offset_bottom = -42.0
 grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.52549, 0.937255, 0.67451, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 8
 text = "Đã lưu"
 horizontal_alignment = 1
@@ -107,7 +156,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -80.0
+offset_top = -86.0
 offset_right = -12.0
 offset_bottom = -8.0
 grow_horizontal = 2
@@ -120,19 +169,25 @@ theme_override_constants/separation = 3
 [node name="SpeakerLabel" type="Label" parent="Root/DialoguePanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 8
 text = "Nhân vật"
 
-[node name="DialogueText" type="Label" parent="Root/DialoguePanel/VBox"]
+[node name="DialogueScroll" type="ScrollContainer" parent="Root/DialoguePanel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DialogueText" type="Label" parent="Root/DialoguePanel/VBox/DialogueScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 8
 text = "Lời thoại..."
 autowrap_mode = 3
 
 [node name="HintNext" type="Label" parent="Root/DialoguePanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.72, 0.78, 1)
+theme_override_colors/font_color = Color(0.796078, 0.835294, 0.882353, 1)
 theme_override_font_sizes/font_size = 7
 text = "[E / Space] Tiếp tục"
 horizontal_alignment = 2
@@ -145,7 +200,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.04, 0.92)
+color = Color(0.0156863, 0.0196078, 0.0313726, 0.94)
+
+[node name="LetterboxTop" type="ColorRect" parent="Root/CutsceneOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="LetterboxBottom" type="ColorRect" parent="Root/CutsceneOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="Card" type="PanelContainer" parent="Root/CutsceneOverlay"]
 clip_contents = true
@@ -155,42 +233,69 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -165.0
-offset_top = -95.0
-offset_right = 165.0
-offset_bottom = 95.0
+offset_left = -172.0
+offset_top = -102.0
+offset_right = 172.0
+offset_bottom = 102.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Root/CutsceneOverlay/Card"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="CutsceneTitle" type="Label" parent="Root/CutsceneOverlay/Card/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 9
 text = "CẮT CẢNH"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="CutsceneImage" type="TextureRect" parent="Root/CutsceneOverlay/Card/VBox"]
 visible = false
-custom_minimum_size = Vector2(210, 118)
+texture_filter = 2
+custom_minimum_size = Vector2(210, 108)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CutsceneBody" type="Label" parent="Root/CutsceneOverlay/Card/VBox"]
+[node name="CutsceneScroll" type="ScrollContainer" parent="Root/CutsceneOverlay/Card/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CutsceneBody" type="Label" parent="Root/CutsceneOverlay/Card/VBox/CutsceneScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 8
 text = "Nội dung..."
 autowrap_mode = 3
 
-[node name="CutsceneBtn" type="Button" parent="Root/CutsceneOverlay/Card/VBox"]
+[node name="FooterMargin" type="MarginContainer" parent="Root/CutsceneOverlay/Card/VBox"]
 layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="FooterVBox" type="VBoxContainer" parent="Root/CutsceneOverlay/Card/VBox/FooterMargin"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="CutsceneBtn" type="Button" parent="Root/CutsceneOverlay/Card/VBox/FooterMargin/FooterVBox"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 9
 text = "Tiếp tục"
+
+[node name="CutsceneSkipBtn" type="Button" parent="Root/CutsceneOverlay/Card/VBox/FooterMargin/FooterVBox"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 7
+text = "[Esc / Space] Bỏ qua (đã xem)"
 
 [node name="ChoiceOverlay" type="ColorRect" parent="Root"]
 visible = false
@@ -200,7 +305,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.04, 0.94)
+color = Color(0.0156863, 0.0196078, 0.0313726, 0.92)
 
 [node name="Card" type="PanelContainer" parent="Root/ChoiceOverlay"]
 layout_mode = 1
@@ -209,10 +314,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -70.0
-offset_right = 150.0
-offset_bottom = 70.0
+offset_left = -168.0
+offset_top = -98.0
+offset_right = 168.0
+offset_bottom = 98.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -222,17 +327,38 @@ theme_override_constants/separation = 5
 
 [node name="ChoiceTitle" type="Label" parent="Root/ChoiceOverlay/Card/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
 theme_override_font_sizes/font_size = 9
 text = "LỰA CHỌN"
 horizontal_alignment = 1
 
-[node name="ChoiceBody" type="Label" parent="Root/ChoiceOverlay/Card/VBox"]
+[node name="ChoiceScroll" type="ScrollContainer" parent="Root/ChoiceOverlay/Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="ChoiceMargin" type="MarginContainer" parent="Root/ChoiceOverlay/Card/VBox/ChoiceScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 3
+
+[node name="ChoiceInner" type="VBoxContainer" parent="Root/ChoiceOverlay/Card/VBox/ChoiceScroll/ChoiceMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="ChoiceBody" type="Label" parent="Root/ChoiceOverlay/Card/VBox/ChoiceScroll/ChoiceMargin/ChoiceInner"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "..."
 autowrap_mode = 3
 
-[node name="ChoiceButtons" type="VBoxContainer" parent="Root/ChoiceOverlay/Card/VBox"]
+[node name="ChoiceButtons" type="VBoxContainer" parent="Root/ChoiceOverlay/Card/VBox/ChoiceScroll/ChoiceMargin/ChoiceInner"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -244,7 +370,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.04, 0.94)
+color = Color(0.0156863, 0.0196078, 0.0313726, 0.92)
 
 [node name="Card" type="PanelContainer" parent="Root/TabOverlay"]
 layout_mode = 1
@@ -253,16 +379,32 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -175.0
-offset_top = -95.0
-offset_right = 175.0
-offset_bottom = 95.0
+offset_left = -182.0
+offset_top = -104.0
+offset_right = 182.0
+offset_bottom = 104.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Root/TabOverlay/Card"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
+
+[node name="TabTitle" type="Label" parent="Root/TabOverlay/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("2_semibold")
+theme_override_font_sizes/font_size = 9
+text = "DANH SÁCH HÀNG HÓA & SỔ TAY SANG"
+horizontal_alignment = 1
+
+[node name="TabHintLabel" type="Label" parent="Root/TabOverlay/Card/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52549, 0.937255, 0.67451, 1)
+theme_override_font_sizes/font_size = 7
+text = ""
+autowrap_mode = 3
 
 [node name="TabScroll" type="ScrollContainer" parent="Root/TabOverlay/Card/VBox"]
 layout_mode = 2
@@ -277,10 +419,29 @@ theme_override_font_sizes/font_size = 8
 text = "Sổ tay"
 autowrap_mode = 3
 
-[node name="TabCloseBtn" type="Button" parent="Root/TabOverlay/Card/VBox"]
+[node name="FooterMargin" type="MarginContainer" parent="Root/TabOverlay/Card/VBox"]
 layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="FooterRow" type="HBoxContainer" parent="Root/TabOverlay/Card/VBox/FooterMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabHintBtn" type="Button" parent="Root/TabOverlay/Card/VBox/FooterMargin/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 8
-text = "Đóng (Tab / Esc)"
+text = "Xem gợi ý"
+
+[node name="TabCloseBtn" type="Button" parent="Root/TabOverlay/Card/VBox/FooterMargin/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 8
+text = "Đóng [Tab / Esc]"
 
 [node name="PauseOverlay" type="ColorRect" parent="Root"]
 visible = false
@@ -290,7 +451,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.04, 0.94)
+color = Color(0.0156863, 0.0196078, 0.0313726, 0.92)
 
 [node name="Card" type="PanelContainer" parent="Root/PauseOverlay"]
 layout_mode = 1
@@ -299,26 +460,28 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -135.0
-offset_top = -100.0
-offset_right = 135.0
-offset_bottom = 100.0
+offset_left = -142.0
+offset_top = -104.0
+offset_right = 142.0
+offset_bottom = 104.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="Root/PauseOverlay/Card"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Root/PauseOverlay/Card/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_fonts/font = ExtResource("2_semibold")
+theme_override_font_sizes/font_size = 10
 text = "TẠM DỪNG"
 horizontal_alignment = 1
 
 [node name="ResumeBtn" type="Button" parent="Root/PauseOverlay/Card/VBox"]
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 8
 text = "Tiếp tục chơi"
 
@@ -346,3 +509,6 @@ text = "Cài đặt"
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "Về menu RED-DRESS"
+
+[node name="SettingsModal" parent="Root" instance=ExtResource("3_settings")]
+layout_mode = 1

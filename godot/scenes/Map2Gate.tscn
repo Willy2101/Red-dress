@@ -98,6 +98,21 @@ sources/0 = SubResource("TileSetAtlasSource_vqctf")
 [sub_resource type="CircleShape2D" id="CircleShape2D_gkqv0"]
 radius = 4.5
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m2_top_wall"]
+size = Vector2(640, 134)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m2_l_upper"]
+size = Vector2(238, 166)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m2_l_lower"]
+size = Vector2(204, 180)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m2_r_upper"]
+size = Vector2(238, 166)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m2_r_lower"]
+size = Vector2(206, 180)
+
 [node name="Map2Gate" type="Node2D" unique_id=597674730]
 script = ExtResource("1_dg061")
 
@@ -176,6 +191,28 @@ z_index = 45
 position = Vector2(328, 216)
 texture = ExtResource("6_nwxln")
 offset = Vector2(0, -16)
+
+[node name="CollisionObstacles" type="StaticBody2D" parent="."]
+
+[node name="TopFactoryWall" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(320, 67)
+shape = SubResource("RectangleShape2D_m2_top_wall")
+
+[node name="LeftUpperShoulder" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(119, 217)
+shape = SubResource("RectangleShape2D_m2_l_upper")
+
+[node name="LeftLowerShoulder" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(102, 390)
+shape = SubResource("RectangleShape2D_m2_l_lower")
+
+[node name="RightUpperShoulder" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(521, 217)
+shape = SubResource("RectangleShape2D_m2_r_upper")
+
+[node name="RightLowerShoulder" type="CollisionShape2D" parent="CollisionObstacles"]
+position = Vector2(537, 390)
+shape = SubResource("RectangleShape2D_m2_r_lower")
 
 [node name="GameHUD" type="CanvasLayer" parent="." unique_id=1262143992 instance=ExtResource("7_dwtyr")]
 layer = 10

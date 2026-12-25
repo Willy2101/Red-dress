@@ -50,7 +50,7 @@ func _setup_day_opening() -> void:
 		_refresh_hud()
 		hud.start_dialogue([
 			{
-				"speaker": "Chú Bảy (Bảo vệ — Ngày 1 khỏe mạnh)",
+				"speaker": "Chú Bảy (Bảo vệ)",
 				"text": "Chào cháu Sang mới vô làm! Cháu cầm cuốn Danh sách hàng hóa này (bấm Tab xem bất cứ lúc nào). Hôm nay cháu tự đi kiểm kê đủ Khu Máy may với Kho Vải rồi ra cổng chào chú tan ca nghe!",
 			}
 		])
@@ -78,7 +78,13 @@ func _setup_day_opening() -> void:
 			hud.start_dialogue([
 				{"speaker": "Chú Bảy (Xin nghỉ ổn định tinh thần)", "text": "Sang ơi, chú còn run tay quá chắc xin phép nghỉ một bữa... Cháu chịu khó trực giùm chú ca đêm nay nghe. Xưởng này hồi xưa từng có «tai nạn», chú cũng không rành đầu đuôi, chỉ nhớ cúp điện thì ra Phòng Điện góc Tây Bắc kiểm tra."},
 				{"speaker": "Chú Bảy", "text": "Hướng dẫn khóa điện chú để ở bàn chốt, còn sơ đồ cầu dao treo bên Khu Máy may. Nhớ kỹ nha cháu: ban đêm đừng đứng lộ dưới ánh đèn quá lâu... Chú ghi hết vô Sổ tay cho cháu xem lại bằng Tab rồi đó."},
-			])
+			], func() -> void:
+				var cb := get_node_or_null("NPCs/ChuBay") as Sprite2D
+				if cb != null:
+					cb.visible = false
+			)
+		elif chu_bay != null:
+			chu_bay.visible = false
 
 
 func _refresh_hud() -> void:
@@ -108,6 +114,11 @@ func _refresh_hud() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var gs := get_node_or_null("/root/GameSession")
+	if gs != null and gs.has_method("is_transitioning") and gs.is_transitioning():
+		player.velocity = Vector2.ZERO
+		return
+
 	if Input.is_action_just_pressed("pause_menu"):
 		hud.handle_esc()
 		return
@@ -205,9 +216,14 @@ func _ask_advance_to_day3() -> void:
 
 
 func _advance_to_day3() -> void:
-	get_node("/root/GameSession").active_save["chapter"] = "map3_day3_afternoon"
-	get_node("/root/GameSession").has_unsaved_changes = true
-	get_tree().reload_current_scene()
+	var gs := get_node("/root/GameSession")
+	gs.active_save["chapter"] = "map3_day3_afternoon"
+	gs.has_unsaved_changes = true
+	gs.transition_to_scene("map3_day", {
+		"subtitleVi": "XƯỞNG MAY BẾN LỨC · 2005",
+		"titleVi": "CHIỀU NGÀY 3 — BÀN GIAO CA ĐÊM",
+		"descVi": "Chú Bảy vẫn chưa hết bàng hoàng sau chuyện đêm qua.",
+	})
 
 
 func _add_action_candidate(candidates: Array, point_name: String, radius: float, prompt_vi: String, cb: Callable) -> void:
@@ -272,7 +288,19 @@ func _find_nearest_action() -> Dictionary:
 					"titleVi": "CÚP ĐIỆN — ĐÊM NGÀY 3 BẮT ĐẦU",
 					"bodyVi": "BỤP! Toàn bộ đèn xưởng chợt tắt ngấm giữa cơn mưa gió. Sang bật đèn pin hướng về Hành lang Kính kiểm tra Phòng Điện...",
 					"buttonLabelVi": "Bật đèn pin bước ra hành lang",
-					"onDone": func() -> void: get_node("/root/GameSession").go_to_scene("map3_night"),
+					"imagePath": "res://assets/sprites/cutscene_blackout_2005.png",
+					"useLetterbox": true,
+					"onDone": func() -> void:
+						var gs_n := get_node("/root/GameSession")
+						if gs_n.has_method("transition_to_scene"):
+							gs_n.transition_to_scene("map3_night", {
+								"subtitleVi": "MẤT ĐIỆN TOÀN XƯỞNG",
+								"titleVi": "ĐÊM NGÀY 3 — SINH TỒN",
+								"descVi": "Bóng tối bao trùm xưởng may. Hãy bật đèn pin và tìm Phòng Điện.",
+								"is_blackout": true,
+							})
+						else:
+							gs_n.go_to_scene("map3_night"),
 				})
 			)
 		)
@@ -290,9 +318,14 @@ func _find_nearest_action() -> Dictionary:
 				{"speaker": "Sang", "text": "Chú Bảy ơi con kiểm kê đủ hai khu rồi, con xin phép tan ca về nha chú!"},
 				{"speaker": "Chú Bảy", "text": "Ừa giỏi quá! Về nghỉ sớm mai vô xưởng tiếp nghe cháu!"},
 			], func() -> void:
-				get_node("/root/GameSession").active_save["chapter"] = "map3_day2"
-				get_node("/root/GameSession").has_unsaved_changes = true
-				get_tree().reload_current_scene()
+				var gs_d2 := get_node("/root/GameSession")
+				gs_d2.active_save["chapter"] = "map3_day2"
+				gs_d2.has_unsaved_changes = true
+				gs_d2.transition_to_scene("map3_day", {
+					"subtitleVi": "XƯỞNG MAY BẾN LỨC · 2005",
+					"titleVi": "NGÀY 2 — ĐIỀM BÁO",
+					"descVi": "Sáng hôm sau, Sang ký sổ đầu ca tại Phòng Quản lý.",
+				})
 			)
 		)
 	elif ch == "map3_day2" and not bool(p["day2MetChuBay"]):
@@ -326,7 +359,7 @@ func _find_nearest_action() -> Dictionary:
 		)
 	elif ch == "map3_day2" and bool(p["day2Eavesdropped"]):
 		_add_action_candidate(candidates, "npc_chu_bay", 44.0, "[E] Sang Ngày 3 (Hoàn tất Ngày 2)", func() -> void: _show_day2_complete_choice())
-	else:
+	elif ch != "map3_day3_afternoon":
 		_add_action_candidate(candidates, "npc_chu_bay", 44.0, "[E] Nói chuyện với Chú Bảy", func() -> void:
 			hud.start_dialogue([{
 				"speaker": "Chú Bảy",

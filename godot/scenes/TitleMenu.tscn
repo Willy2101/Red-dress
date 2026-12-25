@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/TitleMenu.gd" id="1_title"]
 [ext_resource type="Texture2D" path="res://assets/sprites/red_dress.png" id="2_ghost"]
+[ext_resource type="FontFile" path="res://assets/ui/BeVietnamPro-SemiBold.ttf" id="3_semibold"]
+[ext_resource type="FontFile" path="res://assets/ui/BeVietnamPro-Bold.ttf" id="4_bold"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsModal.tscn" id="5_settings"]
 
 [node name="TitleMenu" type="Control"]
 layout_mode = 3
@@ -29,10 +32,10 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -90.0
-offset_right = -64.0
-offset_bottom = 102.0
+offset_left = -152.0
+offset_top = -92.0
+offset_right = -56.0
+offset_bottom = 100.0
 grow_horizontal = 0
 grow_vertical = 2
 texture = ExtResource("2_ghost")
@@ -47,62 +50,65 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MainPanel" type="VBoxContainer" parent="Layout"]
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(248, 0)
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="EraTag" type="Label" parent="Layout/MainPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.862745, 0.14902, 0.14902, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.972549, 0.443137, 0.443137, 1)
+theme_override_fonts/font = ExtResource("3_semibold")
+theme_override_font_sizes/font_size = 8
 text = "LONG AN — NĂM 2005"
 horizontal_alignment = 1
 
 [node name="GameTitle" type="Label" parent="Layout/MainPanel"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.952941, 0.937255, 0.901961, 1)
+theme_override_fonts/font = ExtResource("4_bold")
 theme_override_font_sizes/font_size = 18
 text = "RED-DRESS (2005)"
 horizontal_alignment = 1
 
 [node name="ButtonColumn" type="VBoxContainer" parent="Layout/MainPanel"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="ContinueBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Tiếp tục"
 
 [node name="NewGameBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 9
 text = "Chơi mới"
 
 [node name="EndingsBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Danh sách kết thúc"
 
 [node name="SettingsBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Cài đặt"
 
 [node name="KeysBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Bảng tra phím"
 
 [node name="UpdateBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "Kiểm tra cập nhật"
 
 [node name="QaBtn" type="Button" parent="Layout/MainPanel/ButtonColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "Menu nhảy 5 chặng (Nội bộ)"
 
 [node name="ModalOverlay" type="ColorRect" parent="."]
@@ -113,7 +119,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.02, 0.04, 0.94)
+color = Color(0.0156863, 0.0196078, 0.0313726, 0.92)
 
 [node name="ModalCard" type="PanelContainer" parent="ModalOverlay"]
 layout_mode = 1
@@ -122,9 +128,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -175.0
+offset_left = -176.0
 offset_top = -108.0
-offset_right = 175.0
+offset_right = 176.0
 offset_bottom = 108.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -136,6 +142,7 @@ theme_override_constants/separation = 5
 [node name="ModalTitle" type="Label" parent="ModalOverlay/ModalCard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.941176, 0.541176, 1)
+theme_override_fonts/font = ExtResource("3_semibold")
 theme_override_font_sizes/font_size = 10
 text = "TIÊU ĐỀ"
 horizontal_alignment = 1
@@ -146,12 +153,30 @@ size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="ModalBody" type="VBoxContainer" parent="ModalOverlay/ModalCard/VBox/ModalScroll"]
+[node name="ModalBodyMargin" type="MarginContainer" parent="ModalOverlay/ModalCard/VBox/ModalScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="ModalBody" type="VBoxContainer" parent="ModalOverlay/ModalCard/VBox/ModalScroll/ModalBodyMargin"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
-[node name="ModalCloseBtn" type="Button" parent="ModalOverlay/ModalCard/VBox"]
+[node name="FooterMargin" type="MarginContainer" parent="ModalOverlay/ModalCard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 9
-text = "Đóng"
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="ModalCloseBtn" type="Button" parent="ModalOverlay/ModalCard/VBox/FooterMargin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Đóng [Esc]"
+
+[node name="SettingsModal" parent="." instance=ExtResource("5_settings")]
+layout_mode = 1
