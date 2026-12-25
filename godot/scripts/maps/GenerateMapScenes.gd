@@ -303,8 +303,8 @@ func _build_map3_day(tileset: TileSet) -> void:
 	_populate_tile_layers(root, tmj, tileset)
 	_populate_points(root, tmj, false)
 
-	var mw := int(tmj.get("width", 60)) * 16
-	var mh := int(tmj.get("height", 45)) * 16
+	var mw := int(tmj.get("width", 80)) * 16
+	var mh := int(tmj.get("height", 60)) * 16
 	_add_player(root, "res://assets/sprites/sang_walk_sheet.png", mw, mh)
 
 	var npcs := Node2D.new()
@@ -350,8 +350,8 @@ func _build_map3_night(tileset: TileSet) -> void:
 	root.add_child(dark)
 	dark.owner = root
 
-	var mw := int(tmj.get("width", 60)) * 16
-	var mh := int(tmj.get("height", 45)) * 16
+	var mw := int(tmj.get("width", 80)) * 16
+	var mh := int(tmj.get("height", 60)) * 16
 	_add_player(root, "res://assets/sprites/sang_walk_sheet.png", mw, mh)
 
 	var player := root.get_node("Player")

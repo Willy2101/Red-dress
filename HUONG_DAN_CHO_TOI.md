@@ -6,12 +6,13 @@
 
 ## 👉 BẠN ĐANG Ở ĐÂY
 
-- **Vừa hoàn thành & nghiệm thu đạt (Chặng G7.2b — Phiếu `TASK-007` Hitbox 3 Map, Dấu `!`, Chuyển cảnh Điện ảnh & 2 Tranh 2005, ngày 25/12/2026):**
-  - Sang đã bị chặn chuẩn mép ghế ở Map 1 & tường rào ở Map 2; biển sơ đồ cầu dao Khu Máy may & điểm lưu Phòng Quản lý đã căn chuẩn khớp 100% cả 3 bản map Tiled; ẩn Chú Bảy Chiều Ngày 3 & ẩn Sang khi nấp tủ.
-  - Ô vuông vàng Map 1 đã thành biểu tượng dấu **`!`** sắc nét; toàn bộ chuyển Map & chuyển Ngày có **Thẻ Chương điện ảnh + Camera lướt nhẹ + viền Letterbox** kèm **2 tranh cắt cảnh 2005** (`cutscene_bus_2005.png` & `cutscene_blackout_2005.png`) rất đẹp.
-  - Bằng chứng: **`243/243`** bài test Godot + **`21/21`** Vitest (`asset-sync` 3/3) + **`560/560`** giả lập không kẹt + **6/6 ảnh OpenGL** kiểm chứng thật; ô lưu thật bất biến 100%.
-- **Bước kế tiếp (Chặng G7.3 — Bạn chọn thứ tự):**
-  - Nên **commit mốc an toàn lên GitHub** ngay cho đợt nâng cấp lớn vừa xong (`TASK-002` + `TASK-005` + `TASK-007`), rồi chạy tiếp **`TASK-006`** (Âm thanh `AUD-01..08`) và **`TASK-008`** (3 đòn cắt cảnh tại chỗ, bảng đố lộ hành lang & thoại miền Tây 3 ngày).
+- **Vừa hoàn thành & nghiệm thu gộp đạt 100% (Chặng G7.4c — `TASK-012` + `TASK-012b` Phiên `WORKER`, ngày 26/12/2026):**
+  - Đã sửa trọn bộ 6 lỗi hitbox/vị trí `M1–M6` từ `REPORT-011` (hết tường tàng hình ghế trái Map 1, hết xuyên NPC Map 2, Sen Lei/Su Ân đứng đúng sàn, `frag_3` & két Phòng Chủ xưởng sạch gọn, đồng nhất điểm lưu & tủ nấp).
+  - Đã nâng cấp tileset & mở rộng toàn bộ Map 3 lên **`80×60` ô (`1280×960` px)** đồng bộ đủ 5 tệp, kèm vá lưới tìm đường Ma áo đỏ tự nhận mọi kích thước bản đồ (`ADR-014`).
+  - Bằng chứng: **`279/279`** bài test Godot + **`21/21`** Vitest (`6/6` tệp xanh 100%) + **`560/560`** giả lập không kẹt; ô lưu thật bất biến 100%.
+- **Bước kế tiếp (Chặng G7.5 — Bạn chọn thứ tự):**
+  - **Khuyến nghị làm nhanh trước:** Cho **Phiên `WORKER`** chạy **`TASK-010`** xuất lại `RED-DRESS-2005.exe` & đẩy commit mốc an toàn lên GitHub (vì hiện đang có rất nhiều nâng cấp `TASK-006/008/009/012` chưa đẩy lên GitHub!).
+  - **Sau đó:** Chốt Phương án A/B/C & Phòng #1 để bắt đầu chuỗi dựng mỹ thuật từng phòng rời (`TASK-013a..g`) trong khu thử nghiệm riêng mà không làm ảnh hưởng bản game đang chạy.
 
 ---
 
@@ -56,4 +57,4 @@
 2. Bạn mở một phiên AI Agent mới, dán đúng câu lệnh đó để **Worker** làm và ghi bằng chứng chạy thật vào `.agents/pm/reports/REPORT-XXX-*.md`.
 3. Worker làm xong, bạn quay lại phiên **Quản lý Dự án** nhắn: **«Worker đã xong `TASK-XXX`, hãy nghiệm thu báo cáo.»** để Quản lý tự kiểm chứng và đồng bộ lại 4 cuốn sổ.
 
-*(Gợi ý ngay bây giờ: Commit mốc an toàn lên GitHub trước, sau đó duyệt chạy song song **`TASK-006`** (Âm thanh) + **`TASK-008`** (3 đòn cắt cảnh/thoại 3 ngày) — rồi xuất `.exe` bản mới nhất để chơi thử!)*
+*(Gợi ý ngay bây giờ: Cho Phiên `WORKER` chạy **`TASK-010`** khóa mốc an toàn lên GitHub & xuất `.exe` mới nhất trước, rồi chốt Phương án A/B/C dựng từng phòng rời `TASK-013a..g`!)*

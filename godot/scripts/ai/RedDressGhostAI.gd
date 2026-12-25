@@ -46,10 +46,16 @@ static func get_subtle_herding_target_room(runtime: Dictionary) -> Variant:
 	return null
 
 
-static func build_walk_grid_from_layers(floor_layer: TileMapLayer, blocking_layers: Array, width: int = 60, height: int = 45) -> Dictionary:
+static func build_walk_grid_from_layers(floor_layer: TileMapLayer, blocking_layers: Array, width: int = 0, height: int = 0) -> Dictionary:
 	var walkable: Dictionary = {}
 	if floor_layer == null:
 		return {"width": width, "height": height, "tileSize": 16, "walkable": walkable}
+	if width <= 0 or height <= 0:
+		var used := floor_layer.get_used_rect()
+		if width <= 0:
+			width = maxi(60, used.end.x)
+		if height <= 0:
+			height = maxi(45, used.end.y)
 	for ty in range(height):
 		for tx in range(width):
 			var cell := Vector2i(tx, ty)

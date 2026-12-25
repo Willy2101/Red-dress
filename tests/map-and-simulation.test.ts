@@ -27,8 +27,8 @@ describe('Map 3 Branching Contract Validator & Tier-2 560-Run Simulation', () =>
     const result = validateFactoryMapGraph(realGraph);
     expect(result.valid).toBe(true);
     expect(result.errors).toEqual([]);
-    expect(realGraph.widthTiles).toBe(60);
-    expect(realGraph.heightTiles).toBe(45);
+    expect(realGraph.widthTiles).toBe(80);
+    expect(realGraph.heightTiles).toBe(60);
   });
 
   it('catches broken Tiled edits (missing fragment, isolated wing, unsafe reload ghost spawn, overly long tutorial corridor)', () => {

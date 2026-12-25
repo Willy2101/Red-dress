@@ -117,10 +117,12 @@ func _test_map3_night_scene() -> void:
 	_assert(frag1.distance_to(hide_tbl) >= 48.0, "clue_frag_1 separated from hide_sewing_table (>= 48px)")
 
 	var brk_clue := (inst.get_node("Points/clue_note_breaker_order") as Marker2D).position
-	_assert(brk_clue == Vector2(456, 296), "Map3Night clue_note_breaker_order aligned at (456, 296)")
+	_assert(brk_clue == Vector2(560, 384), "Map3Night clue_note_breaker_order aligned at (560, 384)")
 
 	var m3n_src := FileAccess.get_file_as_string("res://scripts/maps/Map3Night.gd")
 	_assert(m3n_src.contains("player_sprite.visible = false") and m3n_src.contains("player_sprite.visible = true"), "Map3Night hides and restores player_sprite when hiding in locker")
+	_assert(m3n_src.contains("CutsceneDirector.play_night3_glass_break_live") and not m3n_src.contains("CHOANG!! — CỬA KÍNH VỠ TAN"), "Map3Night uses live glass-break cutscene without static modal")
+	_assert(m3n_src.contains("pickup_chime") and m3n_src.contains("set_hiding_muffle"), "Map3Night wires pickup_chime and set_hiding_muffle")
 
 	var tmj := JSON.parse_string(FileAccess.get_file_as_string("res://assets/maps/map3_factory.tmj")) as Dictionary
 	var grid := RedDressGhostAI.build_walk_grid_from_tmj(tmj)
@@ -132,6 +134,24 @@ func _test_map3_night_scene() -> void:
 		var wp := RedDressGhostAI.find_next_waypoint_world(grid, start_pos, dest_pos)
 		var wp_cell := Vector2i(floori(wp.x / 16.0), floori(wp.y / 16.0))
 		_assert(walkable.has(wp_cell), "ghost BFS next tile is walkable toward " + dest_name)
+
+	# TASK-012b: Verify build_walk_grid_from_layers auto-detects full 80x60 grid on live Map3Night.tscn
+	var floor_layer := inst.get_node("FloorLayer") as TileMapLayer
+	var blocking_layers: Array = [inst.get_node("WallsLayer"), inst.get_node("PropsLowLayer")]
+	var live_grid := RedDressGhostAI.build_walk_grid_from_layers(floor_layer, blocking_layers)
+	_assert(int(live_grid["width"]) == 80, "live Map3Night _walk_grid width == 80")
+	_assert(int(live_grid["height"]) == 60, "live Map3Night _walk_grid height == 60")
+	var live_walkable: Dictionary = live_grid["walkable"]
+	for target_room in ["fabric_storage", "restroom_old_storage", "lobby_guard"]:
+		var dest := (inst.get_node("Points/" + target_room) as Marker2D).position
+		var dest_cell := Vector2i(floori(dest.x / 16.0), floori(dest.y / 16.0))
+		var wp_live := RedDressGhostAI.find_next_waypoint_world(live_grid, start_pos, dest)
+		var wp_live_cell := Vector2i(floori(wp_live.x / 16.0), floori(wp_live.y / 16.0))
+		_assert(wp_live != dest and live_walkable.has(wp_live_cell), "live 80x60 BFS finds walkable step toward " + target_room + " (" + str(dest_cell) + ")")
+	# Also confirm the open aisle floor inside fabric_storage (x > 60) is directly walkable in live_grid
+	var fs_open := (inst.get_node("Points/audit_fabric_storage") as Marker2D).position
+	var fs_open_cell := Vector2i(floori(fs_open.x / 16.0), floori(fs_open.y / 16.0))
+	_assert(fs_open_cell.x > 60 and live_walkable.has(fs_open_cell), "live 80x60 grid includes open aisle in fabric_storage (" + str(fs_open_cell) + ")")
 	inst.free()
 
 
@@ -158,6 +178,15 @@ func _test_night_ui_polish_rules() -> void:
 	# UI-14: LockerOverlay uses ShaderMaterial on layer 9 (under GameHUD)
 	var locker_node := nui.get_node("LockerLayer/LockerOverlay") as ColorRect
 	_assert(locker_node.material is ShaderMaterial, "LockerOverlay uses 2D slats ShaderMaterial")
+
+	# TASK-009: Minimal bottom-left SurvivalBars (no PanelContainer box, no NightKeyBar)
+	_assert(nui.get_node_or_null("Root/NightKeyBar") == null, "NightKeyBar removed for clean minimal HUD")
+	_assert(nui.bars_box is VBoxContainer and nui.bars_box.anchor_left == 0.0 and nui.bars_box.anchor_bottom == 1.0, "SurvivalBars is a clean VBoxContainer anchored bottom-left")
+	_assert(nui.sanity_bar.size.y <= 6.0 or nui.get_node("Root/SurvivalBars/SanityBorder").custom_minimum_size.y <= 8.0, "SanityBar is slim (4-5px inner height)")
+	nui.update_survival_hud(80.0, 100.0, false, false, 0.0, false)
+	_assert(nui.bars_box.visible and not nui.stamina_row.visible, "StaminaRow hidden when not sprinting/recovering")
+	nui.update_survival_hud(75.0, 20.0, true, true, 0.4, true)
+	_assert(nui.stamina_row.visible and nui.breath_label.visible, "StaminaRow & BreathLabel visible when sprinting/exhausted")
 
 	# UI-04 & UI-09: EndingScroll & LINEAR texture filtering on high-res artwork
 	_assert(nui.get_node_or_null("Root/EndingOverlay/Card/VBox/EndingScroll/EndingBody") != null, "EndingBody wrapped in EndingScroll")
@@ -187,6 +216,7 @@ func _test_night_ui_polish_rules() -> void:
 
 	# UI-06 & UI-13: Combo lock persists partial digits on +/- and auto-opens breaker on 112
 	nui.open_combo_lock()
+	_assert(nui.panel_overlay.color.a <= 0.45 and nui.panel_card.size.x <= 320.0, "Real-time puzzle uses translucent ~0.42 backdrop & compact card exposing corridor")
 	var row: Node = nui.panel_body.get_child(0)
 	var col0_up := row.get_child(0).get_child(0) as Button
 	var col1_up := row.get_child(1).get_child(0) as Button

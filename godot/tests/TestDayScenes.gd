@@ -101,14 +101,19 @@ func _verify_game_hud_behaviors() -> void:
 	_assert(tab_txt.contains("✓ Kiểm kê Khu Máy may chính"), "day Tab reflects checked Day 1 sewing item")
 	_assert(tab_txt.contains("○ Kiểm kê Kho Vải"), "day Tab reflects unchecked Day 1 storage item")
 
-	# UI-12: PromptPill & Top HUD hide when modal/dialogue opens
+	# UI-12 & TASK-009: Top corner boxes stay hidden; left-edge Mission icon shows in play and hides under modals/dialogue
 	hud.show_gameplay_hud("MAP 3 · NGÀY 1", ["○ Kiểm kê"])
 	hud.set_prompt("[E] Kiểm kê")
-	_assert(hud.prompt_pill.visible and hud.header_panel.visible and hud.top_right_panel.visible, "HUD & prompt visible in normal day play")
+	_assert(hud.prompt_pill.visible and not hud.header_panel.visible and not hud.top_right_panel.visible, "Top corner boxes stay hidden in minimal HUD")
+	_assert(hud.mission_widget != null and hud.mission_widget.visible and not hud.mission_drawer.visible, "MissionWidget icon visible and drawer collapsed by default")
+	hud.toggle_mission_drawer()
+	_assert(hud.mission_drawer.visible, "MissionDrawer opens horizontally on toggle")
+	hud.handle_esc()
+	_assert(not hud.mission_drawer.visible and not hud.pause_overlay.visible, "Esc collapses MissionDrawer before opening Pause")
 	hud.start_dialogue([{"speaker": "Sang", "text": "Xin chào!"}])
-	_assert(not hud.prompt_pill.visible, "PromptPill hidden while DialoguePanel is open")
+	_assert(not hud.prompt_pill.visible and not hud.mission_widget.visible, "PromptPill & MissionWidget hidden while DialoguePanel is open")
 	hud.advance_dialogue()
-	_assert(hud.prompt_pill.visible, "PromptPill restored after dialogue closes")
+	_assert(hud.prompt_pill.visible and hud.mission_widget.visible, "PromptPill & MissionWidget restored after dialogue closes")
 
 	# UI-01 / UI-11: Esc closes ChoiceOverlay sub-dialog and restores PauseOverlay
 	var reopened := [false]
@@ -161,10 +166,10 @@ func _verify_task007_day_and_cutscenes() -> void:
 		_assert(m2.get_node_or_null(String(req)) != null, "Map2Gate has " + String(req))
 	m2.free()
 
-	# Map 3 Day: clue_note_breaker_order moved to (456, 296) right in front of wall sign
+	# Map 3 Day: clue_note_breaker_order moved to (560, 384) right in front of wall sign (80x60 map)
 	var m3d := (load("res://scenes/Map3Day.tscn") as PackedScene).instantiate()
 	var brk_pt := m3d.get_node_or_null("Points/clue_note_breaker_order") as Marker2D
-	_assert(brk_pt != null and brk_pt.position == Vector2(456, 296), "Map3Day clue_note_breaker_order aligned at (456, 296)")
+	_assert(brk_pt != null and brk_pt.position == Vector2(560, 384), "Map3Day clue_note_breaker_order aligned at (560, 384)")
 	m3d.free()
 
 	# Map3Day.gd: no meta label '(Bảo vệ — Ngày 1 khỏe mạnh)' and uses transition_to_scene
@@ -178,3 +183,14 @@ func _verify_task007_day_and_cutscenes() -> void:
 	_assert(FileAccess.file_exists("res://assets/sprites/PROVENANCE.md"), "sprites/PROVENANCE.md exists")
 	var gs_src := FileAccess.get_file_as_string("res://scripts/core/GameSession.gd")
 	_assert(gs_src.contains("func transition_to_scene(") and gs_src.contains("SceneTransitionLayer"), "GameSession has transition_to_scene and SceneTransitionLayer")
+
+	# TASK-008: CutsceneDirector (<180 lines) & DayDialogues 3-day 4-NPC progression
+	var cd_src := FileAccess.get_file_as_string("res://scripts/core/CutsceneDirector.gd")
+	var cd_lines := cd_src.split("\n").size()
+	_assert(cd_lines > 40 and cd_lines < 180, "CutsceneDirector.gd is concise (<180 lines)")
+	_assert(cd_src.contains("play_chubay_flashback") and cd_src.contains("play_day2_eavesdrop_pan") and cd_src.contains("play_night3_glass_break_live"), "CutsceneDirector defines all 3 core cutscenes")
+	for npc_id in ["npc_chi_tu", "npc_co_ba", "npc_sen_lei", "npc_su_an"]:
+		var d1 := String(DayDialogues.get_npc_dialogue(npc_id, "map3_day1")[0]["text"])
+		var d2 := String(DayDialogues.get_npc_dialogue(npc_id, "map3_day2")[0]["text"])
+		var d3 := String(DayDialogues.get_npc_dialogue(npc_id, "map3_day3_afternoon")[0]["text"])
+		_assert(d1 != d2 and d2 != d3 and d1 != d3, npc_id + " has 3 distinct dialogues across Day 1-3")

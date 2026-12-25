@@ -120,10 +120,10 @@ describe('Asset Sync Verification (F1)', () => {
       }>;
     };
 
-    expect(tmx.width).toBe(60);
-    expect(tmx.height).toBe(45);
-    expect(tmj.width).toBe(60);
-    expect(tmj.height).toBe(45);
+    expect(tmx.width).toBe(80);
+    expect(tmx.height).toBe(60);
+    expect(tmj.width).toBe(80);
+    expect(tmj.height).toBe(60);
 
     const expectedLayers = ['floor', 'walls', 'props_low', 'props_high'];
     const tmjTileLayers = tmj.layers.filter((l) => l.type === 'tilelayer');

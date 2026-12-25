@@ -9,6 +9,12 @@ signal cutscene_finished
 @onready var top_right_panel: PanelContainer = $Root/TopRightHud
 @onready var top_right_title: Label = $Root/TopRightHud/VBox/TopRightTitle
 @onready var top_right_body: Label = $Root/TopRightHud/VBox/TopRightBody
+@onready var mission_widget: Control = $Root/MissionWidget
+@onready var mission_toggle_btn: Button = $Root/MissionWidget/MissionToggleBtn
+@onready var mission_dot: ColorRect = $Root/MissionWidget/MissionToggleBtn/MissionDot
+@onready var mission_drawer: PanelContainer = $Root/MissionWidget/MissionDrawer
+@onready var drawer_title: Label = $Root/MissionWidget/MissionDrawer/VBox/DrawerTitle
+@onready var drawer_body: Label = $Root/MissionWidget/MissionDrawer/VBox/DrawerBody
 @onready var prompt_pill: PanelContainer = $Root/PromptPill
 @onready var prompt_label: Label = $Root/PromptPill/PromptLabel
 @onready var bubble_panel: PanelContainer = $Root/OverheadBubble
@@ -69,6 +75,8 @@ var _bubble_timer: float = 0.0
 var _toast_timer: float = 0.0
 var _hud_active: bool = false
 var _is_night_hud: bool = false
+var _mission_drawer_open: bool = false
+var _last_mission_signature: String = ""
 var _current_prompt: String = ""
 var _esc_handled_msec: int = -1000
 var _pause_return_btn: Control = null
@@ -85,6 +93,12 @@ func _ready() -> void:
 	toast_label.visible = false
 	header_panel.visible = false
 	top_right_panel.visible = false
+	if mission_widget != null:
+		mission_widget.visible = false
+	if mission_drawer != null:
+		mission_drawer.visible = false
+	if mission_toggle_btn != null:
+		mission_toggle_btn.pressed.connect(toggle_mission_drawer)
 	if tab_hint_label != null:
 		tab_hint_label.visible = false
 	if cutscene_skip_btn != null:
@@ -169,12 +183,14 @@ func _is_fullscreen_modal_open() -> bool:
 func _sync_hud_visibility() -> void:
 	var modal_open := _is_fullscreen_modal_open()
 	var blocking := is_blocking_input() or _is_night_ui_blocking()
-	if _hud_active and not modal_open:
-		header_panel.visible = not _is_night_hud
-		top_right_panel.visible = top_right_body.text.strip_edges() != ""
-	else:
-		header_panel.visible = false
-		top_right_panel.visible = false
+	# TASK-009: Minimal HUD hides both top corner boxes completely; only left-edge Mission icon remains in active play.
+	header_panel.visible = false
+	top_right_panel.visible = false
+	if mission_widget != null:
+		var show_mission := _hud_active and not modal_open and not dialogue_panel.visible
+		mission_widget.visible = show_mission
+		if mission_drawer != null:
+			mission_drawer.visible = show_mission and _mission_drawer_open
 	# UI-12: Hide bottom [E] prompt whenever dialogue or any modal is open.
 	prompt_pill.visible = (_current_prompt != "" and not blocking)
 
@@ -225,7 +241,7 @@ func _input(event: InputEvent) -> void:
 			return
 		return
 
-	# Esc closes ChoiceOverlay / TabOverlay / PauseOverlay directly (UI-01, UI-11)
+	# Esc closes ChoiceOverlay / TabOverlay / PauseOverlay / MissionDrawer directly (UI-01, UI-11, TASK-009)
 	if event.is_action_pressed("pause_menu") or event.is_action_pressed("ui_cancel"):
 		if choice_overlay.visible:
 			_esc_handled_msec = Time.get_ticks_msec()
@@ -245,6 +261,20 @@ func _input(event: InputEvent) -> void:
 		if pause_overlay.visible:
 			_esc_handled_msec = Time.get_ticks_msec()
 			_close_pause_overlay()
+			get_viewport().set_input_as_handled()
+			return
+		if _mission_drawer_open and _hud_active and not is_blocking_input() and not _is_night_ui_blocking():
+			_esc_handled_msec = Time.get_ticks_msec()
+			set_mission_drawer_open(false)
+			get_viewport().set_input_as_handled()
+			return
+
+	# Q toggles the compact left-edge MissionDrawer during active gameplay (TASK-009)
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc_q := (event as InputEventKey).keycode
+		var pkc_q := (event as InputEventKey).physical_keycode
+		if (kc_q == KEY_Q or pkc_q == KEY_Q) and _hud_active and not is_blocking_input() and not _is_night_ui_blocking():
+			toggle_mission_drawer()
 			get_viewport().set_input_as_handled()
 			return
 
@@ -267,6 +297,13 @@ func show_gameplay_hud(title_vi: String, lines: Array) -> void:
 	var joined := "\n".join(PackedStringArray(lines))
 	objectives_label.text = joined
 	top_right_body.text = joined
+	if drawer_title != null:
+		drawer_title.text = title_vi
+	if drawer_body != null:
+		drawer_body.text = joined
+	if mission_dot != null and _last_mission_signature != "" and _last_mission_signature != joined and not _mission_drawer_open:
+		mission_dot.visible = true
+	_last_mission_signature = joined
 	if _is_night_hud:
 		top_right_title.text = "MỤC TIÊU HIỆN TẠI"
 	elif title_vi.contains("MAP 3"):
@@ -274,6 +311,25 @@ func show_gameplay_hud(title_vi: String, lines: Array) -> void:
 	else:
 		top_right_title.text = "MỤC TIÊU"
 	_sync_hud_visibility()
+
+
+func toggle_mission_drawer() -> void:
+	set_mission_drawer_open(not _mission_drawer_open)
+
+
+func set_mission_drawer_open(open: bool) -> void:
+	_mission_drawer_open = open
+	if open and mission_dot != null:
+		mission_dot.visible = false
+	_sync_hud_visibility()
+	if open and mission_drawer != null and mission_drawer.visible:
+		mission_drawer.reset_size()
+		if DisplayServer.get_name().to_lower() != "headless":
+			mission_drawer.modulate.a = 0.0
+			mission_drawer.position.x = 18.0
+			var tw := create_tween().set_parallel(true)
+			tw.tween_property(mission_drawer, "modulate:a", 1.0, 0.14).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(mission_drawer, "position:x", 26.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func set_prompt(text_vi: String) -> void:
@@ -640,6 +696,9 @@ func handle_esc() -> void:
 			esc_cb.call()
 		return
 	if cutscene_overlay.visible or dialogue_panel.visible:
+		return
+	if _mission_drawer_open:
+		set_mission_drawer_open(false)
 		return
 	pause_overlay.visible = not pause_overlay.visible
 	_sync_hud_visibility()

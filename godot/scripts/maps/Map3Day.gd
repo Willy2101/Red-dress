@@ -197,13 +197,18 @@ func _trigger_day2_eavesdrop() -> void:
 	get_node("/root/GameSession").active_save["dayProgress"]["day2Eavesdropped"] = true
 	get_node("/root/GameSession").has_unsaved_changes = true
 	hud.set_prompt("")
-	hud.start_dialogue([
-		{"speaker": "Công nhân mới 1 (Nói khẽ)", "text": "Ê mấy bà nghe chưa? Hồi tối thằng Hùng về trễ ngoài hẻm thấy một bà mặc áo đỏ ngồi cúi gầm như đang ăn thứ gì đó, mặt dính thứ giống máu đỏ lòm..."},
-		{"speaker": "Công nhân mới 2", "text": "Trời đất ơi nghe nổi da gà! Nó nói bên cạnh còn thấy nguyên cái bóng có dáng người nằm dưới đất trong ánh đèn mờ nữa đó!"},
-		{"speaker": "Sang (Tự nhủ trong lòng)", "text": "Chắc trời tối tụi họ nhìn nhầm thôi... Mà sao trùng hợp với chuyện Chú Bảy kể vậy trời..."},
-	], func() -> void:
-		_refresh_hud()
-		_show_day2_complete_choice()
+	var worker_grp := get_node_or_null("NPCs/WorkerGroup") as Node2D
+	CutsceneDirector.play_day2_eavesdrop_pan(self, player, worker_grp, hud, func(cleanup: Callable) -> void:
+		hud.start_dialogue([
+			{"speaker": "Công nhân mới 1 (Nói khẽ)", "text": "Ê mấy bà nghe chưa? Hồi tối thằng Hùng về trễ ngoài hẻm thấy một bà mặc áo đỏ ngồi cúi gầm như đang ăn thứ gì đó, mặt dính thứ giống máu đỏ lòm..."},
+			{"speaker": "Công nhân mới 2", "text": "Trời đất ơi nghe nổi da gà! Nó nói bên cạnh còn thấy nguyên cái bóng có dáng người nằm dưới đất trong ánh đèn mờ nữa đó!"},
+			{"speaker": "Sang (Tự nhủ trong lòng)", "text": "Chắc trời tối tụi họ nhìn nhầm thôi... Mà sao trùng hợp với chuyện Chú Bảy kể vậy trời..."},
+		], func() -> void:
+			if cleanup.is_valid():
+				cleanup.call()
+			_refresh_hud()
+			_show_day2_complete_choice()
+		)
 	)
 
 
@@ -276,7 +281,7 @@ func _find_nearest_action() -> Dictionary:
 		)
 
 	if ch == "map3_day3_afternoon" and bool(p["day3PreOutageChecked"]) and not _day3_outage_triggered:
-		_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Lưu bắt buộc Danh sách hàng hóa (Trước khi cúp điện)", func() -> void:
+		_add_action_candidate(candidates, "save_checklist_manager", 48.0, "[E] Lưu bắt buộc Danh sách hàng hóa (Trước khi cúp điện)", func() -> void:
 			get_node("/root/GameSession").active_save["checkpointId"] = "day3_pre_outage_saved"
 			get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
 			hud.save_with_confirm_prompt(func(saved: bool) -> void:
@@ -305,9 +310,9 @@ func _find_nearest_action() -> Dictionary:
 			)
 		)
 	elif ch == "map3_day2" and bool(p["day2Eavesdropped"]):
-		_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Hoàn tất Ngày 2 (Lưu hoặc Sang Ngày 3)", func() -> void: _show_day2_complete_choice())
+		_add_action_candidate(candidates, "save_checklist_manager", 48.0, "[E] Hoàn tất Ngày 2 (Lưu hoặc Sang Ngày 3)", func() -> void: _show_day2_complete_choice())
 	else:
-		_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Lưu tiến độ qua Danh sách hàng hóa", func() -> void:
+		_add_action_candidate(candidates, "save_checklist_manager", 48.0, "[E] Lưu tiến độ qua Danh sách hàng hóa", func() -> void:
 			get_node("/root/GameSession").active_save["savePointId"] = "save_checklist_manager"
 			hud.save_with_confirm_prompt()
 		)
@@ -336,25 +341,17 @@ func _find_nearest_action() -> Dictionary:
 				{"speaker": "Sang", "text": "Trời ơi Chú Bảy! Sao hôm nay mặt chú tái nhợt, mắt thâm quầng hết vậy chú?!"},
 				{"speaker": "Chú Bảy (Giọng run run)", "text": "Chiều qua cháu vừa tan ca thì có một bà mặc bộ đồ đỏ tới xin việc... Chú thấy ớn lạnh sao đó nên nói xưởng tuyển đủ rồi. Ai dè bả ngẩng lên để lộ cái mặt..."},
 			], func() -> void:
-				var se_js := get_node_or_null("/root/SoundEngine")
-				if se_js != null:
-					se_js.play_sfx("jumpscare_sting", 0.85)
-				hud.show_cutscene({
-					"titleVi": "HỒI TƯỞNG CỦA CHÚ BẢY",
-					"bodyVi": "Dưới bóng đèn cổng lập lòe, gương mặt khó nhận nét người sau làn tóc đen dài áp sát lại...",
-					"isJumpscare": true,
-					"spritePath": "res://assets/sprites/jumpscare_red_dress.png",
-					"autoAdvanceSec": 2.2,
-					"onDone": func() -> void:
-						hud.show_cutscene({
-							"titleVi": "SANG MUA ĐỒ ĂN CHO CHÚ BẢY",
-							"bodyVi": "Thấy chú Bảy vẫn còn hoàn hồn sau cú ngất tối qua, Sang chạy ra mua phần đồ ăn nóng mang về cho chú rồi để chú ngồi nghỉ tại chốt.",
-							"buttonLabelVi": "Quay lại chỗ làm",
-							"onDone": func() -> void:
-								_day2_delivered_food = true
-								_refresh_hud()
-						})
-				})
+				var cb_node := get_node_or_null("NPCs/ChuBay") as Node2D
+				CutsceneDirector.play_chubay_flashback(self, player, cb_node, hud, func() -> void:
+					hud.show_cutscene({
+						"titleVi": "SANG MUA ĐỒ ĂN CHO CHÚ BẢY",
+						"bodyVi": "Thấy chú Bảy vẫn còn hoàn hồn sau cú ngất tối qua, Sang chạy ra mua phần đồ ăn nóng mang về cho chú rồi để chú ngồi nghỉ tại chốt.",
+						"buttonLabelVi": "Quay lại chỗ làm",
+						"onDone": func() -> void:
+							_day2_delivered_food = true
+							_refresh_hud()
+					})
+				)
 			)
 		)
 	elif ch == "map3_day2" and bool(p["day2Eavesdropped"]):
@@ -368,16 +365,16 @@ func _find_nearest_action() -> Dictionary:
 		)
 
 	_add_action_candidate(candidates, "npc_chi_tu", 42.0, "[E] Trò chuyện với Chị Tư (Tổ trưởng)", func() -> void:
-		hud.start_dialogue([{"speaker": "Chị Tư (Áo xanh ngọc, tóc búi)", "text": "Chào quản lý mới nha! Tụi chị bên tổ may làm quen tay hết rồi, có điều xưởng cũ hay cúp điện ngang hông lắm, cháu nhớ ngó bảng sơ đồ điện treo trên tường sẵn đi."}])
+		hud.start_dialogue(DayDialogues.get_npc_dialogue("npc_chi_tu", ch))
 	)
 	_add_action_candidate(candidates, "npc_co_ba", 42.0, "[E] Trò chuyện với Cô Ba (Vệ sinh)", func() -> void:
-		hud.start_dialogue([{"speaker": "Cô Ba (Áo bà ba màu mận)", "text": "Cháu Sang nè, mấy bữa nay cô quét dọc góc tủ cũ cứ thấy vương mấy sợi chỉ đỏ sẫm lạ lắm... Mà tổ may tuần này đâu có cắt vải màu đỏ đó đâu ta?"}])
+		hud.start_dialogue(DayDialogues.get_npc_dialogue("npc_co_ba", ch))
 	)
 	_add_action_candidate(candidates, "npc_sen_lei", 42.0, "[E] Trò chuyện với Anh Sen Lei", func() -> void:
-		hud.start_dialogue([{"speaker": "Anh Sen Lei", "text": "Chào cậu quản lý! Vợ chồng tui làm may lâu năm rồi, xưởng này hồi đổi chủ mới thấy yên ổn làm ăn được lắm."}])
+		hud.start_dialogue(DayDialogues.get_npc_dialogue("npc_sen_lei", ch))
 	)
 	_add_action_candidate(candidates, "npc_su_an", 42.0, "[E] Trò chuyện với Chị Su Ân", func() -> void:
-		hud.start_dialogue([{"speaker": "Chị Su Ân (Cài trâm)", "text": "Trời Bến Lức mùa này chiều hay mưa lớn lắm cậu Sang, nhớ giữ sức khỏe nghe."}])
+		hud.start_dialogue(DayDialogues.get_npc_dialogue("npc_su_an", ch))
 	)
 
 	if candidates.is_empty():

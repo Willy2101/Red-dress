@@ -5,13 +5,11 @@ signal ending_action_selected(action_name: String)
 
 @onready var locker_overlay: ColorRect = $LockerLayer/LockerOverlay
 @onready var vignette: ColorRect = $Root/HeartbeatVignette
-@onready var bars_box: PanelContainer = $Root/SurvivalBars
-@onready var sanity_pct_label: Label = $Root/SurvivalBars/VBox/SanityHeader/SanityPctLabel
-@onready var sanity_bar: ProgressBar = $Root/SurvivalBars/VBox/SanityBar
-@onready var stamina_panel: PanelContainer = $Root/StaminaPanel
-@onready var stamina_bar: ProgressBar = $Root/StaminaPanel/StaminaRow/StaminaBar
-@onready var breath_label: Label = $Root/StaminaPanel/StaminaRow/BreathLabel
-@onready var night_keybar: Label = $Root/NightKeyBar
+@onready var bars_box: VBoxContainer = $Root/SurvivalBars
+@onready var sanity_bar: ProgressBar = $Root/SurvivalBars/SanityBorder/SanityBg/SanityBar
+@onready var stamina_row: HBoxContainer = $Root/SurvivalBars/StaminaRow
+@onready var stamina_bar: ProgressBar = $Root/SurvivalBars/StaminaRow/StaminaBorder/StaminaBg/StaminaBar
+@onready var breath_label: Label = $Root/SurvivalBars/StaminaRow/BreathLabel
 
 @onready var panel_overlay: ColorRect = $Root/PuzzleOverlay
 @onready var panel_card: PanelContainer = $Root/PuzzleOverlay/Card
@@ -86,7 +84,7 @@ func _ready() -> void:
 	flashback_image.visible = false
 	fullscreen_jumpscare.visible = false
 	red_fade_overlay.visible = false
-	stamina_panel.visible = false
+	stamina_row.visible = false
 	locker_overlay.visible = false
 	_apply_vignette_shader(0.0, 0.0)
 	_apply_locker_shader(0.0)
@@ -120,15 +118,10 @@ func _sync_hud_overlays_visibility() -> void:
 	var parent_node := get_parent()
 	var hud := parent_node.get_node_or_null("GameHUD") if parent_node != null else null
 	var hud_blocking := false
-	var prompt_visible := false
-	if hud != null:
-		if hud.has_method("is_blocking_input"):
-			hud_blocking = bool(hud.call("is_blocking_input"))
-		var pp := hud.get_node_or_null("Root/PromptPill") as Control
-		if pp != null:
-			prompt_visible = pp.visible
+	if hud != null and hud.has_method("is_blocking_input"):
+		hud_blocking = bool(hud.call("is_blocking_input"))
 
-	# UI-12: Hide SurvivalBars / StaminaPanel / KeyBar whenever any modal, dialogue, cutscene, or ending is open.
+	# UI-12: Hide bottom-left SurvivalBars whenever any modal, dialogue, cutscene, or ending is open.
 	var hide_hud := (
 		panel_overlay.visible
 		or ending_overlay.visible
@@ -137,9 +130,7 @@ func _sync_hud_overlays_visibility() -> void:
 		or hud_blocking
 	)
 	bars_box.visible = not hide_hud
-	stamina_panel.visible = _show_stamina_state and not hide_hud
-	if night_keybar != null:
-		night_keybar.visible = (not hide_hud) and (not prompt_visible) and (not _show_stamina_state)
+	stamina_row.visible = _show_stamina_state and not hide_hud
 
 
 func _process(delta: float) -> void:
@@ -319,11 +310,7 @@ func attach_runtime(rt: Dictionary) -> void:
 
 func update_survival_hud(sanity: float, stamina: float, show_stamina: bool, heavy_breath: bool, heartbeat: float, highlight_sanity: bool) -> void:
 	sanity_bar.value = sanity
-	var pct := clampi(int(round(sanity)), 0, 100)
-	if sanity_pct_label != null:
-		sanity_pct_label.text = "%d%%" % pct
-		sanity_pct_label.modulate = Color(0.972549, 0.443137, 0.443137, 1.0) if highlight_sanity else Color(1.0, 1.0, 1.0, 1.0)
-	sanity_bar.modulate = Color(0.972549, 0.35, 0.35, 1.0) if highlight_sanity else Color(0.92, 0.94, 0.98, 1.0)
+	sanity_bar.modulate = Color(1.0, 0.42, 0.42, 1.0) if highlight_sanity else Color(0.937255, 0.266667, 0.266667, 1.0)
 	_show_stamina_state = show_stamina
 	stamina_bar.value = stamina
 	breath_label.visible = heavy_breath
@@ -367,11 +354,20 @@ func _format_safe_display(raw: String) -> String:
 	return " ".join(chars)
 
 
+func _set_puzzle_backdrop_mode(is_realtime_puzzle: bool) -> void:
+	panel_overlay.color = Color(0.0156863, 0.0196078, 0.0313726, 0.42 if is_realtime_puzzle else 0.86)
+	if panel_card != null:
+		var half_w := 152.0 if is_realtime_puzzle else 194.0
+		panel_card.offset_left = -half_w
+		panel_card.offset_right = half_w
+
+
 func open_combo_lock() -> void:
 	if _runtime.is_empty():
 		return
 	_combo_auto_nonce += 1
 	_runtime["activePuzzlePanel"] = "combo_lock"
+	_set_puzzle_backdrop_mode(true)
 	_clear_body()
 	panel_title.text = "KHÓA SỐ TỦ ĐIỆN (3 SỐ)"
 	panel_status.text = "Bấm + / - để xoay từng số (số đang xoay tự lưu khi thoát Esc)."
@@ -473,6 +469,7 @@ func open_breaker_panel() -> void:
 	if _runtime.is_empty():
 		return
 	_runtime["activePuzzlePanel"] = "breaker"
+	_set_puzzle_backdrop_mode(true)
 	_clear_body()
 	panel_title.text = "BẢNG CẦU DAO PHÒNG ĐIỆN"
 	var puz: Dictionary = _runtime["save"]["puzzles"]
@@ -531,6 +528,9 @@ func open_breaker_panel() -> void:
 		var res := Puzzles.toggle_factory_power(_runtime)
 		panel_status.text = String(res["messageVi"])
 		if bool(res["ok"]):
+			var se_k := get_node_or_null("/root/SoundEngine")
+			if se_k != null:
+				se_k.play_sfx("pickup_chime", 0.85)
 			var gs := get_node_or_null("/root/GameSession")
 			if gs != null:
 				gs.has_unsaved_changes = true
@@ -551,6 +551,7 @@ func open_safe_panel() -> void:
 		return
 	_runtime["activePuzzlePanel"] = "safe"
 	_safe_input = ""
+	_set_puzzle_backdrop_mode(true)
 	_clear_body()
 	panel_title.text = "KÉT ĐIỆN TỬ PHÒNG CHỦ XƯỞNG"
 	var inv: Dictionary = _runtime["save"]["inventory"]
@@ -599,6 +600,9 @@ func open_safe_panel() -> void:
 		var res := Puzzles.inspect_or_unlock_safe(_runtime, _safe_input if _safe_input != "" else null)
 		panel_status.text = String(res["messageVi"])
 		if bool(res["ok"]):
+			var se_k := get_node_or_null("/root/SoundEngine")
+			if se_k != null:
+				se_k.play_sfx("pickup_chime", 0.85)
 			var gs := get_node_or_null("/root/GameSession")
 			if gs != null:
 				gs.has_unsaved_changes = true
@@ -667,6 +671,7 @@ func _refresh_frag_selector_styles(btn_rows: Array, slots: Array) -> void:
 func open_fragment_assembly_or_notebook() -> void:
 	if _runtime.is_empty():
 		return
+	_set_puzzle_backdrop_mode(false)
 	_clear_body()
 	var inv: Dictionary = _runtime["save"]["inventory"]
 	var collected: Array = inv["memoryFragmentsCollected"]
@@ -889,9 +894,7 @@ func play_fullscreen_jumpscare_then_game_over(outcome: Dictionary) -> void:
 	panel_overlay.visible = false
 	ending_overlay.visible = false
 	bars_box.visible = false
-	stamina_panel.visible = false
-	if night_keybar != null:
-		night_keybar.visible = false
+	stamina_row.visible = false
 	_apply_locker_shader(0.0)
 
 	var tex := load("res://assets/sprites/jumpscare_red_dress.png")

@@ -338,26 +338,14 @@ func _update_flashlight_visuals() -> void:
 func _trigger_broken_window() -> void:
 	_tutorial_cutscene_played = true
 	player.velocity = Vector2.ZERO
-	var se_win := get_node_or_null("/root/SoundEngine")
-	if se_win != null:
-		se_win.play_sfx("glass_shatter_scream", 0.9)
 	var win_pt := _get_point("zone_tutorial_window_break", Vector2(240, 220))
-	ghost_body.position = win_pt + Vector2(0, -34)
-	ghost_body.visible = true
-
 	var gs := get_node("/root/GameSession")
-	hud.show_cutscene({
-		"titleVi": "CHOANG!! — CỬA KÍNH VỠ TAN",
-		"bodyVi": "Giữa cơn mưa giông và tia chớp, cửa kính Hành lang Kính vỡ tung! Một bóng người mặc áo đỏ tóc đen dài lao vào hành lang phía trước!",
-		"buttonLabelVi": "CHẠY NGAY! [Shift]",
-		"isJumpscare": false,
-		"onDone": func() -> void:
-			gs.save_manager.record_ending_and_cutscene("", "night3_window_break", gs.qa_mode)
-			Endings.resolve_broken_window_cutscene_end(_runtime)
-			_ghost["state"] = "chase"
-			_refresh_hud()
-			hud.show_toast("CHẠY! Giữ [Shift] chạy xuống khúc cua bên phải và nấp vào tủ!", 3.6)
-	})
+	CutsceneDirector.play_night3_glass_break_live(self, player, ghost_body, win_pt, hud, func() -> void:
+		gs.save_manager.record_ending_and_cutscene("", "night3_window_break", gs.qa_mode)
+		Endings.resolve_broken_window_cutscene_end(_runtime)
+		_ghost["state"] = "chase"
+		_refresh_hud()
+	)
 
 
 func _update_ghost_movement(dt: float, herding_room: Variant) -> void:
@@ -433,6 +421,8 @@ func _find_nearest_action() -> Dictionary:
 				var se_exit := get_node_or_null("/root/SoundEngine")
 				if se_exit != null:
 					se_exit.play_door_creak()
+					if se_exit.has_method("set_hiding_muffle"):
+						se_exit.call("set_hiding_muffle", false)
 				get_node("/root/GameSession").has_unsaved_changes = bool(_runtime["hasUnsavedChanges"])
 				if not bool(_runtime["inTutorialChase"]):
 					if not spotted_in_spot:
@@ -444,7 +434,7 @@ func _find_nearest_action() -> Dictionary:
 
 	for h_key in ["hide_tutorial_locker", "hide_sewing_table", "hide_storage_cabinet", "hide_office_cabinet", "hide_restroom_stall"]:
 		var spot: String = String(h_key)
-		_add_action_candidate(candidates, spot, 40.0, "[E] Nấp vào bên trong (đèn pin sẽ tự tắt)", func() -> void:
+		_add_action_candidate(candidates, spot, 50.0, "[E] Nấp vào bên trong (đèn pin sẽ tự tắt)", func() -> void:
 			var saw := ghost_body.visible and not bool(_runtime["inTutorialChase"]) and _has_wall_los() and ghost_body.position.distance_to(player.position) <= 168.0
 			GameState.enter_hiding_spot(_runtime, spot)
 			RedDressGhostAI.notify_ghost_player_entered_hiding(_ghost, spot, saw)
@@ -454,6 +444,8 @@ func _find_nearest_action() -> Dictionary:
 			var se_hide := get_node_or_null("/root/SoundEngine")
 			if se_hide != null:
 				se_hide.play_door_creak()
+				if se_hide.has_method("set_hiding_muffle"):
+					se_hide.call("set_hiding_muffle", true)
 		)
 
 	for fid in ["frag_1", "frag_2", "frag_3"]:
@@ -462,6 +454,9 @@ func _find_nearest_action() -> Dictionary:
 			_add_action_candidate(candidates, "clue_" + f_id, 38.0, "[E] Nhặt mẩu giấy cũ", func() -> void:
 				var res := Puzzles.pickup_memory_fragment(_runtime, f_id)
 				if bool(res["ok"]):
+					var se_pick := get_node_or_null("/root/SoundEngine")
+					if se_pick != null:
+						se_pick.play_sfx("pickup_chime", 0.85)
 					_refresh_fragment_markers()
 					get_node("/root/GameSession").has_unsaved_changes = true
 					hud.show_toast("Đã nhặt: " + String(res.get("toastVi", "Mảnh ký ức")))
@@ -470,6 +465,9 @@ func _find_nearest_action() -> Dictionary:
 	_add_action_candidate(candidates, "clue_destiny_notebook", 40.0, "[E] Kiểm tra tủ đồ cũ của Cô Ba", func() -> void:
 		var res := Puzzles.pickup_destiny_notebook(_runtime)
 		if bool(res["ok"]):
+			var se_nb := get_node_or_null("/root/SoundEngine")
+			if se_nb != null:
+				se_nb.play_sfx("pickup_chime", 0.85)
 			get_node("/root/GameSession").has_unsaved_changes = true
 			hud.show_toast("Đã tìm thấy: Cuốn sổ định mệnh! (Mở Tab để đọc)")
 		else:
@@ -502,7 +500,7 @@ func _find_nearest_action() -> Dictionary:
 
 	_add_action_candidate(candidates, "puzzle_safe", 50.0, "[E] Mở khóa Két điện tử Phòng Chủ xưởng", func() -> void: night_ui.open_safe_panel())
 
-	_add_action_candidate(candidates, "save_checklist_manager", 44.0, "[E] Lưu giữa đêm qua Danh sách hàng hóa (Khu An Toàn)", func() -> void:
+	_add_action_candidate(candidates, "save_checklist_manager", 48.0, "[E] Lưu giữa đêm qua Danh sách hàng hóa (Khu An Toàn)", func() -> void:
 		_runtime["save"]["checkpointId"] = "night3_safe_room"
 		_runtime["save"]["savePointId"] = "save_checklist_manager"
 		hud.save_with_confirm_prompt(func(saved: bool) -> void:
